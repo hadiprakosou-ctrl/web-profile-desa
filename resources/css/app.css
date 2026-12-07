@@ -1,0 +1,204 @@
+@import 'tailwindcss';
+
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 400 600;
+    font-display: swap;
+    src: url('/fonts/inter-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: 'Plus Jakarta Sans';
+    font-style: normal;
+    font-weight: 500 700;
+    font-display: swap;
+    src: url('/fonts/plus-jakarta-sans-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+/*
+|--------------------------------------------------------------------------
+| Design Tokens — Pemerintah Desa Satria Mekar (Palet Biru-Navy Resmi)
+|--------------------------------------------------------------------------
+| Palet Utama: #081D2E, #0F2F48, #1B4B75, #185480, #4699CB, #80B5D6, #FDFDFD
+| Warna Campuran (Mix): #102F4B, #1D74B7
+*/
+@theme {
+    --color-brand-green: #185480;
+    --color-brand-green-hover: #1B4B75;
+    --color-brand-forest: #0F2F48;
+    --color-brand-forest-deep: #081D2E;
+    --color-brand-mist: #EAF3F9;
+    --color-brand-paddy: #4699CB;
+    --color-brand-paddy-soft: #EBF4FA;
+    --color-brand-mix-dark: #102F4B;
+    --color-brand-mix-bright: #1D74B7;
+
+    --color-surface: #FDFDFD;
+    --color-surface-alt: #F4F7FA;
+
+    --color-ink: #081D2E;
+    --color-ink-muted: #4A6073;
+
+    --color-line: #DCE6EE;
+    --color-line-strong: #80B5D6;
+
+    --color-semantic-success-text: #1F5E34;
+    --color-semantic-success-bg: #E8F4EC;
+    --color-semantic-success-border: #BFE0C9;
+
+    --color-semantic-warning-text: #7A5600;
+    --color-semantic-warning-bg: #FDF4DC;
+    --color-semantic-warning-border: #ECD38B;
+
+    --color-semantic-danger-text: #9B2226;
+    --color-semantic-danger-bg: #FCECEB;
+    --color-semantic-danger-border: #F1C1BF;
+
+    --color-semantic-info-text: #0F2F48;
+    --color-semantic-info-bg: #EAF3F9;
+    --color-semantic-info-border: #80B5D6;
+
+    --font-heading: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    --font-sans: 'Inter', system-ui, sans-serif;
+
+    --container-container: 1240px;
+    --container-editorial: 720px;
+
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+
+    --shadow-subtle: 0 2px 8px rgba(8, 29, 46, 0.06);
+    --shadow-popover: 0 12px 28px rgba(8, 29, 46, 0.12);
+}
+
+@layer base {
+    html {
+        font-family: var(--font-sans);
+        color: var(--color-ink);
+        background-color: var(--color-surface);
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+    }
+
+    body {
+        overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4 {
+        font-family: var(--font-heading);
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-brand-mix-bright);
+        outline-offset: 2px;
+    }
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Tipografi redaksional untuk konten HTML tersanitasi (berita, sambutan, sejarah) */
+.editorial-prose {
+    color: var(--color-ink);
+    font-size: 1rem;
+    line-height: 1.75;
+}
+
+@media (min-width: 768px) {
+    .editorial-prose {
+        font-size: 1.0625rem;
+    }
+}
+
+.editorial-prose > * + * {
+    margin-top: 1.15em;
+}
+
+.editorial-prose h2 {
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-top: 1.75em;
+    color: var(--color-ink);
+}
+
+.editorial-prose h3 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.35;
+    margin-top: 1.5em;
+    color: var(--color-ink);
+}
+
+.editorial-prose h4 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-top: 1.25em;
+    color: var(--color-ink);
+}
+
+.editorial-prose ul {
+    list-style-type: disc;
+    padding-left: 1.5rem;
+}
+
+.editorial-prose ol {
+    list-style-type: decimal;
+    padding-left: 1.5rem;
+}
+
+.editorial-prose li + li {
+    margin-top: 0.4em;
+}
+
+.editorial-prose blockquote {
+    border-left: 3px solid var(--color-brand-paddy);
+    background-color: var(--color-surface-alt);
+    padding: 0.875rem 1.25rem;
+    color: var(--color-ink);
+    border-radius: 0 6px 6px 0;
+}
+
+.editorial-prose a {
+    color: var(--color-brand-mix-bright);
+    text-decoration: underline;
+    font-weight: 500;
+}
+
+.editorial-prose a:hover {
+    color: var(--color-brand-forest);
+}
+
+.editorial-prose table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    border: 1px solid var(--color-line);
+}
+
+.editorial-prose th {
+    background-color: var(--color-surface-alt);
+    text-align: left;
+    font-weight: 600;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--color-line);
+}
+
+.editorial-prose td {
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--color-line);
+}
