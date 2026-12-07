@@ -1,0 +1,103 @@
+[
+  {
+    "id": "kantor-desa-satriamekar",
+    "name": "Kantor Pemerintah Desa Satriamekar",
+    "category": "pemerintahan",
+    "category_label": "Pemerintahan",
+    "address": "Jl. Raya Pisangan, Kp. Pisangan, Desa Satriamekar",
+    "description": "Pusat pelayanan administrasi masyarakat dan pemerintahan Desa Satriamekar, Kec. Tambun Utara.",
+    "lat": -6.197538,
+    "lng": 107.043422,
+    "is_primary": true
+  },
+  {
+    "id": "sdn-satriamekar-01",
+    "name": "SDN Satria Mekar 01",
+    "category": "pendidikan",
+    "category_label": "Pendidikan",
+    "address": "Jl. Raya Satria Mekar No. 2, Desa Satriamekar",
+    "description": "Sekolah Dasar Negeri (NPSN: 20218109) di koridor utama Desa Satriamekar.",
+    "lat": -6.196645,
+    "lng": 107.044772
+  },
+  {
+    "id": "sdn-satriamekar-02",
+    "name": "SDN Satria Mekar 02",
+    "category": "pendidikan",
+    "category_label": "Pendidikan",
+    "address": "Jl. Raya Pisangan, Kp. Pisangan, Desa Satriamekar",
+    "description": "Sekolah Dasar Negeri (NPSN: 20218124) melayani pendidikan dasar warga sekitar Kp. Pisangan.",
+    "lat": -6.201743,
+    "lng": 107.044409
+  },
+  {
+    "id": "klinik-dokter-wanti",
+    "name": "Klinik Dokter Wanti",
+    "category": "kesehatan",
+    "category_label": "Kesehatan",
+    "address": "Jl. Prambanan Raya No. 15, Darmawangsa Residence",
+    "description": "Fasilitas layanan kesehatan dan praktik dokter umum di wilayah Desa Satriamekar.",
+    "lat": -6.202866,
+    "lng": 107.049429
+  },
+  {
+    "id": "masjid-nurul-muhajirin",
+    "name": "Masjid Nurul Muhajirin",
+    "category": "ibadah",
+    "category_label": "Tempat Ibadah",
+    "address": "Cluster Kedaton, Darmawangsa Residence, Satriamekar",
+    "description": "Sarana ibadah dan kegiatan keagamaan masyarakat Desa Satriamekar.",
+    "lat": -6.203868,
+    "lng": 107.053235
+  },
+  {
+    "id": "masjid-nurul-ihsan",
+    "name": "Masjid Nurul Ihsan",
+    "category": "ibadah",
+    "category_label": "Tempat Ibadah",
+    "address": "Jl. Raya Kp. Pisangan (R22V+QX8), Desa Satriamekar",
+    "description": "Masjid masyarakat di koridor Jalan Raya Kampung Pisangan, Desa Satriamekar.",
+    "lat": -6.1980755,
+    "lng": 107.0449379
+  },
+  {
+    "id": "masjid-jamie-nurul-muslim",
+    "name": "Masjid Jamie Nurul Muslim",
+    "category": "ibadah",
+    "category_label": "Tempat Ibadah",
+    "address": "Jl. Raya Kp. Pisangan (Q2XV+WWF), Desa Satriamekar",
+    "description": "Masjid jami sarana ibadah dan kegiatan keagamaan warga Kampung Pisangan, Desa Satriamekar.",
+    "lat": -6.2001916,
+    "lng": 107.0447915
+  },
+  {
+    "id": "sentra-niaga-darmawangsa",
+    "name": "Sentra Niaga & Ritel Warga Prambanan",
+    "category": "ekonomi",
+    "category_label": "Ekonomi / UMKM",
+    "address": "Jl. Prambanan Raya, Darmawangsa Residence, Satriamekar",
+    "description": "Koridor usaha ritel, kebutuhan harian, dan aktivitas ekonomi warga.",
+    "lat": -6.201479,
+    "lng": 107.049469
+  },
+  {
+    "id": "griya-kota-bekasi-2",
+    "name": "Kawasan Griya Kota Bekasi 2",
+    "category": "kawasan",
+    "category_label": "Kawasan & Ruang Publik",
+    "address": "Koridor Utara Jl. Pisangan Raya, Desa Satriamekar",
+    "description": "Kawasan permukiman warga di wilayah utara Desa Satriamekar.",
+    "lat": -6.194321,
+    "lng": 107.048923
+  },
+  {
+    "id": "taman-komunitas-darmawangsa",
+    "name": "Kawasan & Ruang Publik Darmawangsa",
+    "category": "kawasan",
+    "category_label": "Kawasan & Ruang Publik",
+    "address": "Cluster Borobudur, Darmawangsa Residence, Satriamekar",
+    "description": "Area ruang interaksi sosial dan aktivitas komunitas warga Desa Satriamekar.",
+    "lat": -6.200459,
+    "lng": 107.049246
+  }
+]
