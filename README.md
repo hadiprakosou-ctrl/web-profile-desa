@@ -72,6 +72,7 @@ Website publik dan dashboard pengelolaan konten Phase 1 untuk portal pemerintah 
 
 ## Dokumentasi Proyek
 
+- [Deskripsi Lengkap Proyek](docs/deskripsi-proyek.md)
 - [Product Requirements Document (PRD v1.3)](docs/prd-v1.3.md)
 - [Spesifikasi UI/UX](docs/ui-ux-spec.md)
 - [ERD dan Data Dictionary Phase 1](docs/erd-dan-data-dictionary-phase-1.md)
