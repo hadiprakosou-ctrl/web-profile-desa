@@ -45,7 +45,7 @@ return new class extends Migration
             $table->foreignId('created_by')->nullable()->constrained('admin_users')->nullOnDelete();
             $table->timestamps();
 
-            $table->index(['status', 'classification', 'published_year']);
+            $table->index(['status', 'classification', 'published_year'], 'ppid_items_status_class_year_idx');
         });
     }
 
