@@ -14,6 +14,7 @@ use InvalidArgumentException;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Reader\IReadFilter;
 use RuntimeException;
+use ZipArchive;
 
 class SpreadsheetImportReader
 {
@@ -33,6 +34,35 @@ class SpreadsheetImportReader
         $maxKb = (int) config('desa.import.max_file_kb', 2048);
         if (($file->getSize() / 1024) > $maxKb) {
             throw new InvalidArgumentException("Ukuran berkas melebihi batas maksimal {$maxKb} KB.");
+        }
+
+        $realUploadPath = $file->getRealPath();
+        if ($realUploadPath === false) {
+            throw new InvalidArgumentException('Berkas unggahan tidak valid.');
+        }
+
+        $detectedMime = (string) (new \finfo(FILEINFO_MIME_TYPE))->file($realUploadPath);
+        if ($extension === 'xlsx') {
+            $allowedXlsxMimes = [
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'application/zip',
+                'application/octet-stream',
+            ];
+            if (! in_array($detectedMime, $allowedXlsxMimes, true)) {
+                throw new InvalidArgumentException('Isi berkas .xlsx tidak valid.');
+            }
+            $this->assertSafeXlsxArchive($realUploadPath);
+        } else {
+            $allowedCsvMimes = [
+                'text/plain',
+                'text/csv',
+                'application/csv',
+                'text/x-csv',
+                'application/vnd.ms-excel',
+            ];
+            if (! in_array($detectedMime, $allowedCsvMimes, true)) {
+                throw new InvalidArgumentException('Isi berkas .csv tidak valid.');
+            }
         }
 
         $storedName = Str::uuid()->toString().'.'.$extension;
@@ -193,6 +223,42 @@ class SpreadsheetImportReader
             'headers' => array_values($headers),
             'rows' => $rows,
         ];
+    }
+
+    private function assertSafeXlsxArchive(string $filePath): void
+    {
+        if (! class_exists(ZipArchive::class)) {
+            return;
+        }
+
+        $zip = new ZipArchive;
+        if ($zip->open($filePath) !== true) {
+            throw new InvalidArgumentException('Berkas .xlsx rusak atau bukan arsip spreadsheet yang valid.');
+        }
+
+        $maxUncompressedBytes = 25 * 1024 * 1024;
+        $totalUncompressed = 0;
+
+        try {
+            for ($i = 0; $i < $zip->numFiles; $i++) {
+                $stat = $zip->statIndex($i);
+                if (! is_array($stat)) {
+                    continue;
+                }
+
+                $entryName = str_replace('\\', '/', (string) ($stat['name'] ?? ''));
+                if ($entryName === '' || str_starts_with($entryName, '/') || preg_match('#(^|/)\.\.(/|$)#', $entryName) === 1) {
+                    throw new InvalidArgumentException('Struktur arsip .xlsx tidak valid.');
+                }
+
+                $totalUncompressed += max(0, (int) ($stat['size'] ?? 0));
+                if ($totalUncompressed > $maxUncompressedBytes) {
+                    throw new InvalidArgumentException('Ukuran konten terdekompresi berkas .xlsx melebihi batas aman 25 MB.');
+                }
+            }
+        } finally {
+            $zip->close();
+        }
     }
 
     public function normalizeHeaderName(string $header): string

@@ -82,12 +82,20 @@
                     <h2 class="font-heading text-lg font-bold text-ink">Media Sosial Resmi</h2>
                     <ul class="mt-3 space-y-2 text-sm">
                         @foreach($profile->social_links_json as $platform => $url)
-                            <li>
-                                <a href="{{ $url }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 font-medium text-brand-green hover:text-brand-forest hover:underline capitalize">
-                                    <x-ui.icon name="external-link" class="w-4 h-4" />
-                                    <span>{{ $platform }}</span>
-                                </a>
-                            </li>
+                            @php
+                                $socialScheme = strtolower((string) parse_url((string) $url, PHP_URL_SCHEME));
+                                $safeSocialUrl = filter_var((string) $url, FILTER_VALIDATE_URL) !== false && in_array($socialScheme, ['http', 'https'], true)
+                                    ? $url
+                                    : null;
+                            @endphp
+                            @if($safeSocialUrl)
+                                <li>
+                                    <a href="{{ $safeSocialUrl }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 font-medium text-brand-green hover:text-brand-forest hover:underline capitalize">
+                                        <x-ui.icon name="external-link" class="w-4 h-4" />
+                                        <span>{{ $platform }}</span>
+                                    </a>
+                                </li>
+                            @endif
                         @endforeach
                     </ul>
                 </section>

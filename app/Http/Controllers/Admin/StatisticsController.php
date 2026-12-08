@@ -197,6 +197,8 @@ class StatisticsController extends Controller
 
     public function storeBreakdown(SaveDemographicBreakdownRequest $request, DemographicSnapshot $snapshot): RedirectResponse
     {
+        $this->ensureCanMutateBreakdowns($snapshot);
+
         $breakdown = DemographicBreakdown::query()->updateOrCreate(
             [
                 'snapshot_id' => $snapshot->id,
@@ -230,6 +232,8 @@ class StatisticsController extends Controller
         if ($breakdown->snapshot_id !== $snapshot->id) {
             abort(404);
         }
+
+        $this->ensureCanMutateBreakdowns($snapshot);
 
         $oldValues = [
             'dimension' => $breakdown->dimension->value,
@@ -271,6 +275,8 @@ class StatisticsController extends Controller
             abort(404);
         }
 
+        $this->ensureCanMutateBreakdowns($snapshot);
+
         $label = $breakdown->category_name;
         $id = $breakdown->id;
         $breakdown->delete();
@@ -292,5 +298,14 @@ class StatisticsController extends Controller
         $threshold = max(2, (int) config('desa.statistics.small_cell_threshold', 5));
 
         return $snapshot->breakdowns()->where('population_count', '<', $threshold)->exists();
+    }
+
+    private function ensureCanMutateBreakdowns(DemographicSnapshot $snapshot): void
+    {
+        /** @var AdminUser|null $actor */
+        $actor = Auth::guard('admin')->user();
+        if ($snapshot->status === ContentStatus::Published && (! $actor || ! $actor->can('statistics.publish'))) {
+            abort(403, 'Rincian statistik pada snapshot yang sudah terbit hanya dapat diubah oleh Editor atau Super Admin.');
+        }
     }
 }

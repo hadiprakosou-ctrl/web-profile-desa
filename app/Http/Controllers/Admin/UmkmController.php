@@ -213,6 +213,14 @@ class UmkmController extends Controller
     {
         /** @var AdminUser $actor */
         $actor = Auth::guard('admin')->user();
+        if ($umkm->status === ContentStatus::Published && ! $actor->can('umkm.publish')) {
+            abort(403, 'Produk pada UMKM yang sudah terbit hanya dapat ditambahkan oleh Editor atau Super Admin.');
+        }
+
+        $requestedStatus = $request->validated('status') === 'published'
+            ? 'publish'
+            : $request->validated('status');
+        $targetProductStatus = $this->workflow->resolveTargetStatus($requestedStatus, $actor, 'umkm.publish');
         $imageId = null;
 
         if ($request->hasFile('image')) {
@@ -234,14 +242,14 @@ class UmkmController extends Controller
             'price_updated_at' => $request->validated('price_updated_at') ?: ($request->filled('price_label') ? now()->toDateString() : null),
             'media_asset_id' => $imageId,
             'is_featured' => $request->boolean('is_featured'),
-            'status' => $request->validated('status'),
+            'status' => $targetProductStatus->value,
         ]);
 
         $this->audit->record(
             action: 'create',
             entityType: 'business_products',
             entityId: $product->id,
-            summary: "Menambahkan produk '{$product->product_name}' pada UMKM {$umkm->business_name}",
+            summary: "Menambahkan produk '{$product->product_name}' ({$targetProductStatus->label()}) pada UMKM {$umkm->business_name}",
         );
 
         return redirect()
@@ -253,6 +261,12 @@ class UmkmController extends Controller
     {
         if ($product->business_id !== $umkm->id) {
             abort(404);
+        }
+
+        /** @var AdminUser|null $actor */
+        $actor = Auth::guard('admin')->user();
+        if ($umkm->status === ContentStatus::Published && (! $actor || ! $actor->can('umkm.publish'))) {
+            abort(403, 'Produk pada UMKM yang sudah terbit hanya dapat dihapus oleh Editor atau Super Admin.');
         }
 
         $name = $product->product_name;

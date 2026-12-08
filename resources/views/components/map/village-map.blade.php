@@ -502,7 +502,9 @@
                         title: fallbackTitle,
                         alt: fallbackTitle,
                     }).addTo(map);
-                    fallbackMarker.bindPopup(config.popupTitle);
+                    const fallbackPopup = document.createElement('strong');
+                    fallbackPopup.textContent = fallbackTitle;
+                    fallbackMarker.bindPopup(fallbackPopup);
                 }
 
                 // Filter Search & Category Logic

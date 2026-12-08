@@ -80,7 +80,10 @@
                     <x-forms.input name="certification_note" label="Sertifikasi (PIRT/Halal)" />
                     <x-forms.input name="price_label" label="Label Harga (Misal: Rp 15.000)" />
                     <x-forms.select name="status" label="Status" required>
-                        <option value="published">Terbit</option>
+                        @can('umkm.publish')
+                            <option value="published">Terbit</option>
+                        @endcan
+                        <option value="pending_review">Ajukan Review</option>
                         <option value="draft">Draft</option>
                     </x-forms.select>
                     <div class="flex items-end pb-2">

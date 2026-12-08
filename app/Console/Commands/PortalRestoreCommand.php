@@ -64,6 +64,49 @@ class PortalRestoreCommand extends Command
             return self::FAILURE;
         }
 
+        $manifestDbFile = str_replace('\\', '/', trim((string) $manifest['database_file']));
+        if ($manifestDbFile === ''
+            || str_contains($manifestDbFile, "\0")
+            || str_starts_with($manifestDbFile, '/')
+            || preg_match('/^[A-Za-z]:/', $manifestDbFile) === 1
+            || preg_match('#(^|/)\.\.(/|$)#', $manifestDbFile) === 1) {
+            $zip->close();
+            $this->error('Path database pada manifest.json tidak valid.');
+
+            return self::FAILURE;
+        }
+
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $entryName = $zip->getNameIndex($i);
+            if (! is_string($entryName) || $entryName === '' || str_contains($entryName, "\0")) {
+                $zip->close();
+                $this->error('Nama entri di dalam arsip backup tidak valid.');
+
+                return self::FAILURE;
+            }
+
+            $normalizedEntry = str_replace('\\', '/', $entryName);
+            if (str_starts_with($normalizedEntry, '/')
+                || preg_match('/^[A-Za-z]:/', $normalizedEntry) === 1
+                || preg_match('#(^|/)\.\.(/|$)#', $normalizedEntry) === 1) {
+                $zip->close();
+                $this->error("Terdeteksi path traversal berbahaya pada arsip backup: {$entryName}");
+
+                return self::FAILURE;
+            }
+
+            $stat = $zip->statIndex($i);
+            if (is_array($stat) && ($stat['opsys'] ?? null) === ZipArchive::OPSYS_UNIX) {
+                $mode = ((int) ($stat['external_attributes'] ?? 0) >> 16) & 0xF000;
+                if ($mode === 0xA000) {
+                    $zip->close();
+                    $this->error("Arsip backup mengandung symlink yang tidak diizinkan: {$entryName}");
+
+                    return self::FAILURE;
+                }
+            }
+        }
+
         $tempDir = storage_path('app/backups/restore-'.date('Ymd-His').'-'.substr(md5((string) microtime(true)), 0, 6));
         File::ensureDirectoryExists($tempDir);
 
@@ -76,14 +119,20 @@ class PortalRestoreCommand extends Command
             }
             $zip->close();
 
-            $dbExtractedPath = $tempDir.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, (string) $manifest['database_file']);
-            if (! is_file($dbExtractedPath)) {
+            $realTempDir = realpath($tempDir);
+            $dbExtractedPath = $tempDir.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $manifestDbFile);
+            $realDbPath = realpath($dbExtractedPath);
+
+            if ($realTempDir === false
+                || $realDbPath === false
+                || ! is_file($realDbPath)
+                || ! str_starts_with($realDbPath, $realTempDir.DIRECTORY_SEPARATOR)) {
                 $this->error("File database tidak ditemukan pada hasil ekstraksi: {$manifest['database_file']}");
 
                 return self::FAILURE;
             }
 
-            $actualHash = hash_file('sha256', $dbExtractedPath);
+            $actualHash = hash_file('sha256', $realDbPath);
             if (! hash_equals((string) $manifest['database_sha256'], (string) $actualHash)) {
                 $this->error('Checksum SHA-256 database tidak cocok! Arsip kemungkinan rusak atau telah dimodifikasi.');
 
@@ -91,8 +140,8 @@ class PortalRestoreCommand extends Command
             }
 
             $driver = (string) ($manifest['db_driver'] ?? 'sqlite');
-            if ($driver === 'sqlite' && filesize($dbExtractedPath) > 0) {
-                $pdo = new PDO('sqlite:'.$dbExtractedPath);
+            if ($driver === 'sqlite' && filesize($realDbPath) > 0) {
+                $pdo = new PDO('sqlite:'.$realDbPath);
                 $check = $pdo->query('PRAGMA integrity_check')->fetchColumn();
                 if ($check !== 'ok') {
                     $this->error("Pemeriksaan integritas SQLite gagal: {$check}");
@@ -115,7 +164,7 @@ class PortalRestoreCommand extends Command
                 return self::SUCCESS;
             }
 
-            $this->restoreLiveSystem($driver, $dbExtractedPath, $extractedPublic, $extractedPrivate);
+            $this->restoreLiveSystem($driver, $realDbPath, $extractedPublic, $extractedPrivate);
             $this->info('Pemulihan sistem selesai dilakukan. Disarankan menjalankan: php artisan optimize:clear');
 
             return self::SUCCESS;

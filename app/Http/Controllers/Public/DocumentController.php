@@ -26,17 +26,18 @@ class DocumentController extends Controller
 
     public function index(Request $request): View
     {
-        $search = trim((string) $request->query('q', ''));
+        $search = mb_substr(trim((string) $request->query('q', '')), 0, 100);
+        $searchableText = trim(str_replace(['%', '_', '\\'], '', $search));
         $categorySlug = trim((string) $request->query('kategori', ''));
         $year = trim((string) $request->query('tahun', ''));
 
         $documents = PublicDocument::publishedPublic()
             ->with(['category', 'mediaAsset'])
-            ->when($search !== '', function ($q) use ($search): void {
-                $q->where(function ($sub) use ($search): void {
-                    $sub->where('title', 'like', '%'.$search.'%')
-                        ->orWhere('document_number', 'like', '%'.$search.'%')
-                        ->orWhere('description', 'like', '%'.$search.'%');
+            ->when($searchableText !== '', function ($q) use ($searchableText): void {
+                $q->where(function ($sub) use ($searchableText): void {
+                    $sub->where('title', 'like', '%'.$searchableText.'%')
+                        ->orWhere('document_number', 'like', '%'.$searchableText.'%')
+                        ->orWhere('description', 'like', '%'.$searchableText.'%');
                 });
             })
             ->when($categorySlug !== '', fn ($q) => $q->whereHas('category', fn ($c) => $c->where('slug', $categorySlug)))

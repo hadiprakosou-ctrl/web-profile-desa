@@ -24,7 +24,8 @@ class SearchController extends Controller
             abort(404);
         }
 
-        $q = trim((string) $request->query('q', ''));
+        $q = mb_substr(trim((string) $request->query('q', '')), 0, 100);
+        $searchableText = trim(str_replace(['%', '_', '\\'], '', $q));
         $results = [
             'news' => collect(),
             'announcements' => collect(),
@@ -39,8 +40,8 @@ class SearchController extends Controller
 
         $totalResults = 0;
 
-        if ($q !== '' && mb_strlen($q) >= 2) {
-            $like = '%'.$q.'%';
+        if ($q !== '' && mb_strlen($searchableText) >= 2) {
+            $like = '%'.$searchableText.'%';
 
             $results['news'] = NewsPost::published()
                 ->with('category')

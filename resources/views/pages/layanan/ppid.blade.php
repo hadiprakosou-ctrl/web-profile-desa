@@ -32,9 +32,13 @@
         <div class="space-y-4">
             @foreach($items as $item)
                 @php
-                    $safeExternal = $item->external_url && (\Illuminate\Support\Str::startsWith($item->external_url, ['http://', 'https://', '/']))
-                        ? $item->external_url
-                        : null;
+                    $rawExternal = trim((string) ($item->external_url ?? ''));
+                    $isSafeInternal = \Illuminate\Support\Str::startsWith($rawExternal, '/')
+                        && ! \Illuminate\Support\Str::startsWith($rawExternal, '//')
+                        && ! str_contains($rawExternal, '\\');
+                    $scheme = strtolower((string) parse_url($rawExternal, PHP_URL_SCHEME));
+                    $isSafeHttp = filter_var($rawExternal, FILTER_VALIDATE_URL) !== false && in_array($scheme, ['http', 'https'], true);
+                    $safeExternal = ($rawExternal !== '' && ($isSafeInternal || $isSafeHttp)) ? $rawExternal : null;
                 @endphp
                 <article class="rounded-lg border border-line bg-white p-5 sm:p-6">
                     <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">

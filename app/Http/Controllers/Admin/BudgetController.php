@@ -165,6 +165,8 @@ class BudgetController extends Controller
 
     public function storeEntry(SaveBudgetEntryRequest $request, BudgetReport $budget): RedirectResponse
     {
+        $this->ensureCanMutateEntries($budget);
+
         $entry = BudgetEntry::query()->updateOrCreate(
             [
                 'budget_report_id' => $budget->id,
@@ -198,6 +200,8 @@ class BudgetController extends Controller
         if ($entry->budget_report_id !== $budget->id) {
             abort(404);
         }
+
+        $this->ensureCanMutateEntries($budget);
 
         $oldValues = [
             'category_name' => $entry->category_name,
@@ -237,6 +241,8 @@ class BudgetController extends Controller
             abort(404);
         }
 
+        $this->ensureCanMutateEntries($budget);
+
         $label = $entry->category_name;
         $id = $entry->id;
         $entry->delete();
@@ -251,5 +257,14 @@ class BudgetController extends Controller
         return redirect()
             ->route('admin.anggaran.edit', $budget)
             ->with('success', "Pos anggaran '{$label}' berhasil dihapus.");
+    }
+
+    private function ensureCanMutateEntries(BudgetReport $budget): void
+    {
+        /** @var AdminUser|null $actor */
+        $actor = Auth::guard('admin')->user();
+        if ($budget->status === ContentStatus::Published && (! $actor || ! $actor->can('budgets.publish'))) {
+            abort(403, 'Pos anggaran pada laporan APBDes yang sudah terbit hanya dapat diubah oleh Editor atau Super Admin.');
+        }
     }
 }

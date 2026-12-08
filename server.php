@@ -7,7 +7,7 @@ $uri = urldecode(
 );
 
 // Serve static assets from public/ (including storage symlink) with efficient caching and gzip headers when running php artisan serve.
-if ($uri !== '/' && $uri !== '' && ! str_contains($uri, '..')) {
+if ($uri !== '/' && $uri !== '' && ! str_contains($uri, '..') && ! str_contains($uri, "\0") && preg_match('#(?:^|/)\.[^/]*#', $uri) !== 1) {
     $storagePublicPath = realpath($publicPath.DIRECTORY_SEPARATOR.'storage');
     $candidate = realpath($publicPath.DIRECTORY_SEPARATOR.ltrim(str_replace('/', DIRECTORY_SEPARATOR, $uri), DIRECTORY_SEPARATOR));
     $insidePublic = $candidate !== false && str_starts_with($candidate, $publicPath.DIRECTORY_SEPARATOR);
@@ -38,7 +38,13 @@ if ($uri !== '/' && $uri !== '' && ! str_contains($uri, '..')) {
             'pdf' => 'application/pdf',
         ];
 
-        $mime = $mimeMap[$ext] ?? (mime_content_type($candidate) ?: 'application/octet-stream');
+        if (! isset($mimeMap[$ext])) {
+            require_once $publicPath.'/index.php';
+
+            return true;
+        }
+
+        $mime = $mimeMap[$ext];
         header('Content-Type: '.$mime);
         header('X-Content-Type-Options: nosniff');
 

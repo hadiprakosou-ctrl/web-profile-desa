@@ -249,6 +249,7 @@ class DevelopmentWorkController extends Controller
     {
         /** @var AdminUser $actor */
         $actor = Auth::guard('admin')->user();
+        $this->ensureCanMutateUpdates($work, $actor);
 
         $update = DB::transaction(function () use ($request, $actor, $work): VillageWorkUpdate {
             $photoId = $request->hasFile('photo_media')
@@ -300,6 +301,9 @@ class DevelopmentWorkController extends Controller
     public function destroyUpdate(VillageWork $work, VillageWorkUpdate $update): RedirectResponse
     {
         abort_unless($update->village_work_id === $work->id, 404);
+        /** @var AdminUser|null $actor */
+        $actor = Auth::guard('admin')->user();
+        $this->ensureCanMutateUpdates($work, $actor);
 
         $summary = $update->summary;
         $update->delete();
@@ -314,6 +318,13 @@ class DevelopmentWorkController extends Controller
         return redirect()
             ->route('admin.pembangunan.edit', $work)
             ->with('success', 'Log progres lapangan dihapus.');
+    }
+
+    private function ensureCanMutateUpdates(VillageWork $work, ?AdminUser $actor): void
+    {
+        if ($work->status === ContentStatus::Published && (! $actor || ! $actor->can('works.publish'))) {
+            abort(403, 'Log progres proyek yang sudah terbit hanya dapat diubah oleh Editor atau Super Admin.');
+        }
     }
 
     /**

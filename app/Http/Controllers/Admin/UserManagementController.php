@@ -8,6 +8,7 @@ use App\Models\AdminUser;
 use App\Services\AuditLogService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 use Spatie\Permission\Models\Role;
@@ -66,6 +67,10 @@ class UserManagementController extends Controller
     public function update(SaveAdminUserRequest $request, AdminUser $adminUser): RedirectResponse
     {
         $actor = Auth::guard('admin')->user();
+        if ($adminUser->hasRole('Super Admin', 'admin') && (! $actor || ! $actor->hasRole('Super Admin', 'admin'))) {
+            abort(403, 'Hanya Super Admin yang berwenang mengubah akun Super Admin.');
+        }
+
         $oldRoles = $adminUser->getRoleNames()->all();
         $isActive = $request->boolean('is_active');
 
@@ -88,6 +93,12 @@ class UserManagementController extends Controller
 
         $adminUser->update($data);
         $adminUser->syncRoles($request->validated('roles'));
+
+        if ((! $isActive || $request->filled('password')) && config('session.driver') === 'database') {
+            DB::table(config('session.table', 'sessions'))
+                ->where('user_id', $adminUser->id)
+                ->delete();
+        }
 
         $this->audit->record(
             action: 'update',
