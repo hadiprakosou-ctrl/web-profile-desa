@@ -5,8 +5,10 @@ namespace Tests\Feature;
 use App\Models\AdminUser;
 use App\Models\AuditLog;
 use App\Models\ContactMessage;
+use App\Models\OrganizationalPosition;
 use App\Models\SiteSetting;
 use App\Models\VillageGreeting;
+use App\Models\VillageOfficial;
 use App\Models\VillageProfile;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -123,12 +125,12 @@ class Subfase12FoundationAndProfileTest extends TestCase
 
         $this->actingAs($admin, 'admin')
             ->put('/admin/profil', [
-                'village_name' => 'Desa Satria Mekar',
-                'official_name' => 'Pemerintah Desa Satria Mekar',
+                'village_name' => 'Desa Satriamekar',
+                'official_name' => 'Pemerintah Desa Satriamekar',
                 'subdistrict_name' => 'Tambun Utara',
                 'regency_name' => 'Kabupaten Bekasi',
                 'province_name' => 'Jawa Barat',
-                'address' => 'Jl. Raya Satria Mekar No. 1, Tambun Utara',
+                'address' => 'Jl. Raya Satriamekar No. 1, Tambun Utara',
                 'phone' => '021-88990011',
                 'email' => 'pemdes@satriamekar.desa.id',
                 'area_km2' => '4.25',
@@ -138,7 +140,7 @@ class Subfase12FoundationAndProfileTest extends TestCase
 
         $this->get('/kontak')
             ->assertStatus(200)
-            ->assertSee('Jl. Raya Satria Mekar No. 1, Tambun Utara')
+            ->assertSee('Jl. Raya Satriamekar No. 1, Tambun Utara')
             ->assertDontSee('Kirim Pesan Resmi');
 
         // Submit ke POST /kontak saat modul mati harus 404
@@ -184,7 +186,7 @@ class Subfase12FoundationAndProfileTest extends TestCase
         $this->actingAs($admin, 'admin')
             ->post('/admin/sambutan', [
                 'speaker_name' => 'Kepala Desa Uji',
-                'speaker_title' => 'Kepala Desa Satria Mekar',
+                'speaker_title' => 'Kepala Desa Satriamekar',
                 'headline' => 'Sambutan Resmi Warga',
                 'body' => '<p>Selamat datang.</p><script>alert("xss")</script>',
                 'workflow_action' => 'publish',
@@ -240,8 +242,8 @@ class Subfase12FoundationAndProfileTest extends TestCase
 
         $this->actingAs($admin, 'admin')
             ->put('/admin/profil', [
-                'village_name' => 'Desa Satria Mekar',
-                'official_name' => 'Pemerintah Desa Satria Mekar',
+                'village_name' => 'Desa Satriamekar',
+                'official_name' => 'Pemerintah Desa Satriamekar',
                 'subdistrict_name' => 'Tambun Utara',
                 'regency_name' => 'Kabupaten Bekasi',
                 'province_name' => 'Jawa Barat',
@@ -274,8 +276,8 @@ class Subfase12FoundationAndProfileTest extends TestCase
 
         $this->actingAs($admin, 'admin')
             ->put('/admin/profil', [
-                'village_name' => 'Desa Satria Mekar',
-                'official_name' => 'Pemerintah Desa Satria Mekar',
+                'village_name' => 'Desa Satriamekar',
+                'official_name' => 'Pemerintah Desa Satriamekar',
                 'subdistrict_name' => 'Tambun Utara',
                 'regency_name' => 'Kabupaten Bekasi',
                 'province_name' => 'Jawa Barat',
@@ -375,5 +377,57 @@ class Subfase12FoundationAndProfileTest extends TestCase
         $this->get('/sitemap.xml')
             ->assertStatus(200)
             ->assertSee(route('pembangunan.index'), false);
+    }
+
+    public function test_admin_can_edit_and_delete_village_official(): void
+    {
+        $admin = AdminUser::query()->create([
+            'name' => 'Admin Perangkat Test',
+            'username' => 'admin_perangkat_test',
+            'email' => 'admin-perangkat@desa.test',
+            'password_hash' => Hash::make('Rahasia#12345'),
+            'is_active' => true,
+        ]);
+        $admin->assignRole('Admin Desa');
+
+        $position = OrganizationalPosition::query()->first() ?? OrganizationalPosition::query()->create([
+            'position_code' => 'KADES_TEST',
+            'position_name' => 'Kepala Desa Uji',
+            'sort_order' => 1,
+            'is_active' => true,
+        ]);
+
+        $official = VillageOfficial::query()->create([
+            'position_id' => $position->id,
+            'name' => 'Kepala Desa Awal',
+            'display_order' => 1,
+            'is_active' => true,
+            'status' => 'published',
+        ]);
+
+        $this->actingAs($admin, 'admin')
+            ->get(route('admin.perangkat.index', ['edit' => $official->id]))
+            ->assertOk()
+            ->assertSee('Edit Perangkat Desa: '.$official->name)
+            ->assertSee('Perbarui Data Perangkat');
+
+        $this->actingAs($admin, 'admin')
+            ->put(route('admin.perangkat.update', $official), [
+                'position_id' => $official->position_id,
+                'name' => 'H. Nama Kepala Desa Resmi',
+                'bio' => 'Profil kepala desa yang diperbarui.',
+                'display_order' => 1,
+                'is_active' => '1',
+                'status' => 'published',
+            ])
+            ->assertRedirect(route('admin.perangkat.index'));
+
+        $this->assertSame('H. Nama Kepala Desa Resmi', $official->fresh()->name);
+
+        $this->actingAs($admin, 'admin')
+            ->delete(route('admin.perangkat.destroy', $official))
+            ->assertRedirect(route('admin.perangkat.index'));
+
+        $this->assertDatabaseMissing('village_officials', ['id' => $official->id]);
     }
 }

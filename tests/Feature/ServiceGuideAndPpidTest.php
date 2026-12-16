@@ -143,7 +143,7 @@ class ServiceGuideAndPpidTest extends TestCase
                 'title' => 'Daftar Aset Tanah Kas Desa',
                 'classification' => PpidClassification::Everytime->value,
                 'responsible_unit' => 'Sekretariat Desa',
-                'summary' => 'Rekapitulasi aset tetap dan tanah kas milik Pemerintah Desa Satria Mekar.',
+                'summary' => 'Rekapitulasi aset tetap dan tanah kas milik Pemerintah Desa Satriamekar.',
                 'published_year' => 2026,
                 'workflow_action' => 'publish',
             ])
@@ -183,5 +183,47 @@ class ServiceGuideAndPpidTest extends TestCase
 
         $this->get(route('layanan.index'))->assertNotFound();
         $this->get(route('ppid.index'))->assertNotFound();
+    }
+
+    public function test_admin_views_receive_authenticated_admin_user_without_overwriting_user_edit_target(): void
+    {
+        $superAdmin = AdminUser::query()->create([
+            'name' => 'Super Admin Regression',
+            'username' => 'superadmin_reg',
+            'email' => 'superadmin-reg@desa.test',
+            'password_hash' => Hash::make('Rahasia#12345'),
+            'is_active' => true,
+        ]);
+        $superAdmin->assignRole('Super Admin');
+
+        $this->actingAs($this->adminDesa, 'admin')
+            ->get(route('admin.ppid.index'))
+            ->assertOk()
+            ->assertSee('Tambah Item Informasi PPID');
+
+        $this->actingAs($this->adminDesa, 'admin')
+            ->get(route('admin.ppid.create'))
+            ->assertOk();
+
+        $this->actingAs($this->adminDesa, 'admin')
+            ->get(route('admin.layanan.index'))
+            ->assertOk()
+            ->assertSee('Tambah Panduan Layanan');
+
+        $this->actingAs($this->adminDesa, 'admin')
+            ->get(route('admin.layanan.create'))
+            ->assertOk();
+
+        $this->actingAs($superAdmin, 'admin')
+            ->get(route('admin.peran.index'))
+            ->assertOk();
+
+        $this->actingAs($superAdmin, 'admin')
+            ->get(route('admin.pengguna.edit', $this->editor))
+            ->assertOk()
+            ->assertSee('Edit Akun Admin: '.$this->editor->username)
+            ->assertSee($this->editor->name)
+            ->assertSee($this->editor->username)
+            ->assertSee($this->editor->email);
     }
 }

@@ -7,6 +7,7 @@ use App\Enums\BudgetSection;
 use App\Enums\ContentStatus;
 use App\Enums\DemographicDimension;
 use App\Enums\PpidClassification;
+use App\Enums\ServiceGuideCategory;
 use App\Enums\VillageWorkStatus;
 use App\Models\AdministrativeUnit;
 use App\Models\AdminUser;
@@ -20,6 +21,7 @@ use App\Models\DemographicSnapshot;
 use App\Models\NewsCategory;
 use App\Models\NewsPost;
 use App\Models\PpidInformationItem;
+use App\Models\PublicServiceGuide;
 use App\Models\SiteSetting;
 use App\Models\VillageProfile;
 use App\Models\VillageWork;
@@ -249,8 +251,8 @@ class SecurityAuditRemediationTest extends TestCase
 
         $this->actingAs($this->adminDesa, 'admin')
             ->put(route('admin.profil.update'), [
-                'village_name' => 'Desa Satria Mekar',
-                'official_name' => 'Pemerintah Desa Satria Mekar',
+                'village_name' => 'Desa Satriamekar',
+                'official_name' => 'Pemerintah Desa Satriamekar',
                 'subdistrict_name' => 'Tambun Utara',
                 'regency_name' => 'Kabupaten Bekasi',
                 'province_name' => 'Jawa Barat',
@@ -298,6 +300,56 @@ class SecurityAuditRemediationTest extends TestCase
             ->assertOk()
             ->assertSee('Tidak Ditemukan Hasil')
             ->assertDontSee('Berita Uji Wildcard');
+
+        $bizCat = BusinessCategory::query()->firstOrFail();
+        $unit = AdministrativeUnit::query()->create([
+            'unit_type' => AdministrativeUnitType::Dusun->value,
+            'unit_code' => 'DSN-AUDIT',
+            'unit_name' => 'Dusun Audit',
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+        BusinessProfile::query()->create([
+            'category_id' => $bizCat->id,
+            'administrative_unit_id' => $unit->id,
+            'business_name' => 'Warung Kopi Nusantara',
+            'slug' => 'warung-kopi-nusantara',
+            'owner_display_name' => 'Pemilik Uji',
+            'status' => ContentStatus::Published->value,
+            'is_active' => true,
+            'published_at' => now(),
+        ]);
+
+        // Wildcard '%' dan '_' dihapus sehingga 'K%pi' menjadi 'Kpi' dan tidak cocok via wildcard SQL LIKE
+        $this->get(route('potensi.umkm.index', ['q' => 'K%pi']))
+            ->assertOk()
+            ->assertDontSee('Warung Kopi Nusantara');
+
+        $longQuery = str_repeat('a', 150);
+        $this->get(route('potensi.umkm.index', ['q' => $longQuery]))
+            ->assertOk()
+            ->assertViewHas('search', mb_substr($longQuery, 0, 100));
+
+        SiteSetting::query()->updateOrCreate(
+            ['setting_key' => 'module_service_guide_enabled'],
+            ['setting_value' => '1', 'value_type' => 'boolean']
+        );
+        PublicServiceGuide::query()->create([
+            'title' => 'Pengantar KTP Elektronik',
+            'slug' => 'pengantar-ktp-elektronik',
+            'category' => ServiceGuideCategory::PopulationAdmin->value,
+            'summary' => 'Panduan layanan pengantar KTP.',
+            'requirements_json' => ['KK'],
+            'steps_json' => ['Datang ke balai desa'],
+            'estimated_duration' => '1 Hari',
+            'fee_note' => 'Gratis',
+            'status' => ContentStatus::Published->value,
+            'published_at' => now(),
+        ]);
+
+        $this->get(route('layanan.index', ['q' => 'K_P']))
+            ->assertOk()
+            ->assertDontSee('Pengantar KTP Elektronik');
 
         $operator = AdminUser::query()->create([
             'name' => 'Operator Uji',

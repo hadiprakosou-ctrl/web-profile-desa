@@ -1,14 +1,15 @@
-# Deskripsi Lengkap Proyek — Portal Resmi Pemerintah Desa Satria Mekar
+# Deskripsi Lengkap Proyek — Portal Resmi Pemerintah Desa Satriamekar
 
-Dokumen teknis dan fungsional komprehensif untuk aplikasi **Website Resmi Pemerintah Desa Satria Mekar (Phase 1)**. Disusun langsung berdasarkan implementasi aktual pada repositori Laravel 13, mencakup ruang lingkup sistem, arsitektur perangkat lunak, katalog rute publik dan admin, matriks hak akses berbasis peran (RBAC), skema database relasional, pipeline impor spreadsheet, arsitektur keamanan berlapis, sistem desain antarmuka, serta prosedur operasional produksi dan pengujian otomatis.
+Dokumen teknis dan fungsional komprehensif untuk aplikasi **Website Resmi Pemerintah Desa Satriamekar**. Disusun langsung berdasarkan implementasi aktual pada repositori Laravel 13, mencakup ruang lingkup sistem, arsitektur perangkat lunak, katalog rute publik dan admin, layanan pengajuan surat online (12 jenis surat) dan pengaduan masyarakat, matriks hak akses berbasis peran (RBAC), skema database relasional, pipeline impor spreadsheet, arsitektur keamanan berlapis, sistem desain antarmuka, serta prosedur operasional produksi dan pengujian otomatis.
 
 | Atribut Proyek | Keterangan |
 |---|---|
-| **Nama Aplikasi** | Portal Resmi Pemerintah Desa Satria Mekar |
+| **Nama Aplikasi** | Portal Resmi Pemerintah Desa Satriamekar |
 | **Wilayah Administratif** | Kecamatan Tambun Utara, Kabupaten Bekasi, Provinsi Jawa Barat |
-| **Acuan Kebutuhan** | [Product Requirements Document (PRD v1.3)](prd-v1.3.md) & [Spesifikasi UI/UX](ui-ux-spec.md) |
-| **Stack Utama** | PHP `^8.3`, Laravel `^13.0`, Blade, Tailwind CSS `^4.0`, Alpine.js `^3.17.5`, Chart.js `^4.6.2`, Vite `^7.0.7` |
-| **Database Target** | MySQL 8.x / MariaDB 10.6+ (production), SQLite (pengembangan lokal & pengujian otomatis) |
+| **Acuan Kebutuhan** | [Product Requirements Document (PRD v1.3)](prd-v1.3.md), [Spesifikasi UI/UX](ui-ux-spec.md), & [Rancangan Pengajuan Surat Online](rancangan-pengajuan-surat-online.md) |
+| **Stack Utama** | PHP `^8.3` (diuji pada PHP `8.5.13`), Laravel `^13.0`, Blade, Tailwind CSS `^4.0`, Alpine.js `^3.17.5`, Chart.js `^4.6.2`, Vite `^7.0.7`, Lucide `^1.81.0` |
+| **Paket PHP Inti** | `spatie/laravel-permission` `^8.5`, `maatwebsite/excel` `^4.0`, `mews/purifier` `^3.4`, `laravel/tinker` `^3.0` |
+| **Database Target** | MySQL 8.x / MariaDB 10.6+ (lokal MAMP & production), SQLite (`:memory:` untuk PHPUnit) |
 | **Lisensi** | [MIT](../LICENSE) |
 
 ---
@@ -33,7 +34,7 @@ Dokumen teknis dan fungsional komprehensif untuk aplikasi **Website Resmi Pemeri
 
 ## 1. Gambaran Umum & Tujuan Sistem
 
-**Portal Resmi Pemerintah Desa Satria Mekar** adalah sistem aplikasi web monolitik berbasis Laravel 13 yang berfungsi ganda sebagai **portal keterbukaan informasi publik bagi warga dan masyarakat luas** sekaligus **dashboard Content Management System (CMS) internal bagi perangkat Pemerintah Desa**.
+**Portal Resmi Pemerintah Desa Satriamekar** adalah sistem aplikasi web monolitik berbasis Laravel 13 yang berfungsi ganda sebagai **portal keterbukaan informasi publik & pelayanan masyarakat daring bagi warga** sekaligus **dashboard Content Management System (CMS) & pemrosesan layanan internal bagi perangkat Pemerintah Desa**.
 
 Aplikasi dirancang untuk menjawab kebutuhan tata kelola informasi desa modern yang transparan, terstruktur, aman dari kebocoran data pribadi warga, serta realistis dioperasikan oleh perangkat desa dengan pembagian tugas yang jelas antar peran.
 
@@ -67,8 +68,8 @@ Berbeda dengan Sistem Informasi Desa (SID) transaksi penuh, portal Phase 1 secar
 | **Registrasi / Login Akun Warga** | Portal publik murni bersifat baca & unduh informasi resmi tanpa akun pengunjung. | Tidak ada rute registrasi publik di [routes/web.php](../routes/web.php); autentikasi hanya pada grup `/admin` (`guard: admin`). |
 | **Tabel & Kolom Data Penduduk Individual (`residents`, `citizens`, NIK, KK)** | Mencegah risiko kebocoran data kependudukan pribadi pada server web publik. | [Subfase11FoundationTest.php](../tests/Feature/Subfase11FoundationTest.php) & [Subfase15GalleryDocumentsSearchSeoTest.php](../tests/Feature/Subfase15GalleryDocumentsSearchSeoTest.php) memverifikasi nol tabel SID terlarang di skema database. |
 | **Impor Kolom Identitas Pribadi / Bansos** | Memblokir upaya tidak sengaja mengunggah rekap warga berisi NIK/KK lewat Excel. | Daftar 17 header terlarang pada `config('desa.import.forbidden_headers')` di [config/desa.php](../config/desa.php) ditolak saat parsing oleh `SpreadsheetImportReader`. |
-| **Pengaduan Warga Bertiket & Unggah Lampiran Warga** | Modul aspirasi/pengaduan bertiket dihapus permanen dari ruang lingkup portal. | Migrasi [2026_12_07_000001_drop_citizen_aspirations_tables.php](../database/migrations/2026_12_07_000001_drop_citizen_aspirations_tables.php) menghapus `citizen_reports`, `citizen_report_logs`, permission terkait, dan direktori `private/aspirations`. |
-| **Pengajuan Surat Online & Marketplace Transaksional** | Layanan administrasi surat tetap dilakukan di loket balai desa; UMKM hanya berupa direktori/katalog informatif tanpa keranjang belanja maupun pembayaran daring. | Tidak ada gerbang pembayaran atau modul transaksi di skema maupun rute aplikasi. |
+| **Pengaduan & Aspirasi Bertiket Terpisah (`citizen_reports`)** | Tabel modul aspirasi lama dihapus permanen (`2026_12_07_000001`), lalu digantikan implementasi baru **Pengaduan Masyarakat (`village_complaints`)** yang terisolasi di bawah menu Pelayanan Masyarakat tanpa pelacakan publik (*no public tracing*), dengan lampiran privat dan ringkasan publik teranonim oleh `Editor`. | [ProductionHardeningTest.php](../tests/Feature/ProductionHardeningTest.php) memastikan `citizen_reports` tetap tidak ada, sementara [VillageComplaintModuleTest.php](../tests/Feature/VillageComplaintModuleTest.php) menguji modul pengaduan baru. |
+| **Pengajuan Surat Online (12 Jenis Surat) Tanpa Pelacakan Publik & Tanpa Marketplace** | Warga dapat mengajukan 12 jenis surat keterangan/pengantar tanpa akun login (`letter_applications` dengan enkripsi NIK/KK & lampiran di disk `private`); admin hanya menyetujui (otomatis mengisi template siap cetak A4 + mengirim/menyiapkan WhatsApp ambil surat) atau menolak dengan alasan wajib; warga tidak bisa melacak surat secara daring. Direktori UMKM tetap murni informatif tanpa transaksi/pembayaran. | [LetterApplicationModuleTest.php](../tests/Feature/LetterApplicationModuleTest.php) memastikan 12 surat, enkripsi PII, privat storage, penolakan `/pelayanan/lacak` (`404`), alur approve/reject, WhatsApp, dan cetak template. |
 
 ### 2.2 Saklar Fitur Modular Berbasis `site_settings`
 
@@ -82,6 +83,8 @@ Untuk menjaga halaman inti tetap fokus pada cakupan Phase 1 sekaligus memungkink
 | `module_development_enabled` | `0` (Nonaktif) | Menonaktifkan `/pembangunan-desa`, `/pembangunan-desa/realisasi`, dan detail proyek (`404`), menyembunyikan tab/tautan di navigasi, beranda, footer, dan `sitemap.xml`. | Dinonaktifkan default oleh [2026_12_07_000002_disable_non_phase1_modules_by_default.php](../database/migrations/2026_12_07_000002_disable_non_phase1_modules_by_default.php). |
 | `module_apbdes_enabled` | `0` (Nonaktif) | Menonaktifkan halaman `/pembangunan-desa/anggaran` (`404`) serta menyembunyikan tautan navigasi/footer/beranda. | Data `budget_reports` & `budget_entries` tetap tersimpan utuh di database saat di-toggle. |
 | `module_service_guide_enabled` | `0` (Nonaktif) | Menonaktifkan `/layanan-warga`, `/layanan-warga/{slug}`, `/ppid` (`404`), serta mengeluarkan item layanan/PPID dari hasil `/pencarian` dan `/sitemap.xml`. | Tidak meminta atau menyimpan NIK warga pada formulir/panduan mana pun. |
+| `module_letter_submission_enabled` | `1` (Aktif) | Mengaktifkan menu **Pelayanan Masyarakat → Pengajuan Surat Online** (`/pelayanan/pengajuan-surat`) untuk 12 jenis surat desa tanpa pelacakan publik (`404` bila `0`). | Data NIK/KK dienkripsi (`Crypt`) & lampiran disimpan di disk `private/letter-documents`. |
+| `module_complaints_enabled` | `1` (Aktif) | Mengaktifkan menu **Pelayanan Masyarakat → Pengaduan Masyarakat** (`/pelayanan/pengaduan`) tanpa pelacakan publik (`404` bila `0`). | Lampiran disimpan di `private/complaint-attachments`; ringkasan publik teranonim butuh izin `complaints.publish`. |
 | `footer_copyright_year` | `'2026'` | Tahun hak cipta pada footer publik (`integer` antara `2020` hingga `2100`). | Dikelola via `/admin/pengaturan`. |
 | `village_boundary_geojson` | *(opsional JSON)* | Menimpa file statis default `public/geojson/satriamekar-boundary.geojson` bila diisi GeoJSON valid (`FeatureCollection`, `Feature`, `Polygon`, atau `MultiPolygon`, maks `200.000` karakter). | Divalidasi oleh `UpdateSiteSettingsRequest`. |
 
@@ -274,6 +277,12 @@ Seluruh status bisnis, kategori terstruktur, dan klasifikasi domain dimodelkan m
 | `PpidClassification` | `periodic`, `immediate`, `everytime` | `Informasi Berkala`, `Informasi Serta-Merta`, `Tersedia Setiap Saat`. |
 | `ServiceGuideCategory` | `population_admin`, `domicile_move`, `business_license`, `social_welfare`, `marriage_family` | `Kependudukan (KTP / KK / Akta)`, `Domisili & Pindah Datang`, `Usaha & UMKM (SKU)`, `Keringanan & Sosial (SKTM)`, `Nikah & Keluarga (N1–N4)`. |
 | `VillageWorkStatus` | `planned`, `ongoing`, `completed`, `delayed` | `Direncanakan`, `Sedang Dikerjakan`, `Selesai 100%`, `Penyesuaian Jadwal`. |
+| `LetterApplicationStatus` | `submitted`, `under_review`, `revision_requested`, `approved`, `ready_for_pickup`, `completed`, `rejected`, `cancelled` | Status siklus pengajuan surat (`Menunggu Keputusan`, `Disetujui (Siap Diambil)`, `Ditolak`, dll.). |
+| `LetterDeliveryMode` | `office_pickup`, `digital_download` | Mode penyerahan surat (default `Ambil di Kantor Desa`). |
+| `LetterDocumentStatus` | `pending`, `valid`, `invalid` | Status pemeriksaan berkas lampiran pengajuan surat. |
+| `ComplaintCategory` | `infrastruktur`, `lingkungan`, `pelayanan_publik`, `keamanan_ketertiban`, `sosial_kesehatan`, `saran_pembangunan`, `lainnya` | 7 kategori laporan dan aspirasi masyarakat. |
+| `ComplaintPriority` | `low`, `normal`, `high`, `urgent` | Tingkat prioritas penanganan aduan (`Rendah`, `Normal`, `Prioritas Tinggi`, `Mendesak`). |
+| `ComplaintStatus` | `submitted`, `verified`, `in_progress`, `resolved`, `rejected` | Status penanganan pengaduan (`Diterima`, `Diverifikasi`, `Ditindaklanjuti`, `Selesai`, `Ditolak / Tidak Valid`). |
 
 ### 4.2 Diagram Relasi Entitas (ERD)
 
@@ -430,6 +439,21 @@ Seluruh tabel diciptakan melalui 20 berkas migrasi di `database/migrations/` (2 
    - `public_service_guides`: Panduan prosedur pengurusan layanan loket balai desa (`category` `ServiceGuideCategory`, `summary`, `requirements_json`, `steps_json`, `estimated_duration`, `fee_note`, `service_hours`, `form_document_id` opsional ke `public_documents`, `status`).
    - `ppid_information_items`: Daftar Informasi Publik PPID (`classification` `PpidClassification`, `responsible_unit`, `summary`, `document_id` ke `public_documents` atau `external_url` tervalidasi `http`/`https`/`/`, `published_year`, `status`).
 
+#### Kelompok K — Layanan Pengajuan Surat Online (7 Tabel, `2026_12_11_000001`)
+
+1. **`letter_types`** (`LetterType`): Master 12 jenis surat keterangan & pengantar (`SKD`, `SKTM`, `SKU`, `SKP`, `SKBM`, `SKKL`, `SKKM`, `SPN`, `SKAW`, `SKBN`, `SKRT`, `SPSKCK`), definisi formulir dinamis JSON (`form_schema_json`), flag prioritas & verifikasi khusus.
+2. **`letter_requirements`** (`LetterRequirement`): Daftar berkas syarat unggahan per jenis surat (`ktp`, `kk`, dll.) beserta batas ukuran (`max_size_kb`) dan status wajib/opsional.
+3. **`letter_templates`** (`LetterTemplate`): Master format penomoran otomatis (`numbering_format`), kop/perihal (`subject_line`), isi HTML dengan placeholder `{{pemohon.*}}`, `{{data.*}}`, `{{desa.*}}`, `{{pejabat.*}}`, `{{surat.*}}`, dan `signatory_title`.
+4. **`letter_applications`** (`LetterApplication`): Data pengajuan warga dengan `nik_encrypted`/`kk_encrypted` (`Crypt`), `nik_hash`/`kk_hash` (HMAC), `official_letter_number`, snapshot `rendered_letter_html`, status `LetterApplicationStatus`, dan status notifikasi WhatsApp.
+5. **`letter_application_data`** (`LetterApplicationData`): Jawaban formulir dinamis per pengajuan (`value_text` / `value_json` untuk repeater ahli waris), dengan flag `is_sensitive`.
+6. **`letter_documents`** (`LetterDocument`): Tautan ke `media_assets` di disk `private` untuk tiap berkas lampiran warga.
+7. **`letter_status_histories`** (`LetterStatusHistory`): Riwayat audit keputusan beserta ringkasan payload pesan WhatsApp.
+
+#### Kelompok L — Layanan Pengaduan Masyarakat (2 Tabel, `2026_12_11_000002`)
+
+1. **`village_complaints`** (`VillageComplaint`): Laporan aduan warga (`ticket_code` `ADU-YYYY-NNNNN`), `category` (`ComplaintCategory`), `priority` (`ComplaintPriority`), `reporter_phone_encrypted`, `reporter_phone_last4`, `reporter_phone_hash`, `is_anonymous`, lampiran pelapor & bukti tindak lanjut (`private` disk), `status` (`ComplaintStatus`), `admin_response`, `internal_note`, `rejection_reason`, serta `is_public_summary`.
+2. **`village_complaint_logs`** (`VillageComplaintLog`): Log riwayat perubahan status, catatan publik untuk ringkasan, dan catatan internal petugas.
+
 #### Kelompok J — Infrastruktur Framework Laravel (8 Tabel)
 
 Meliputi `users` & `password_reset_tokens` (tabel standar kerangka awal; **tidak dipakai untuk registrasi/login warga**), `sessions` (penyimpanan sesi terautentikasi admin + target invalidasi sesi saat penonaktifan/reset password), `cache` & `cache_locks` (cache situs, profil, & `spatie.permission.cache`), serta `jobs`, `job_batches`, & `failed_jobs`.
@@ -484,6 +508,12 @@ Seluruh rute website publik didefinisikan pada grup middleware `public.headers` 
 | `GET` | `/layanan-warga` *(opsional)* | `layanan.index` | `Public\ServiceAndPpidController::guides` | Aktif hanya jika `module_service_guide_enabled = 1` (jika nonaktif -> `404`), filter `q` & `kategori` |
 | `GET` | `/layanan-warga/{slug}` *(opsional)* | `layanan.show` | `Public\ServiceAndPpidController::showGuide` | Persyaratan dokumen loket, langkah alur, estimasi waktu, biaya, & formulir PDF bila tersedia |
 | `GET` | `/ppid` *(opsional)* | `ppid.index` | `Public\ServiceAndPpidController::ppid` | Daftar Informasi Publik PPID dengan filter `klasifikasi` (`periodic`/`immediate`/`everytime`) |
+| `GET` | `/pelayanan/pengajuan-surat` | `pelayanan.surat.index` | `Public\LetterApplicationController::index` | Katalog 12 jenis surat online tanpa login (`404` bila `module_letter_submission_enabled = 0`) |
+| `GET` | `/pelayanan/pengajuan-surat/{slug}` | `pelayanan.surat.create` | `Public\LetterApplicationController::create` | Formulir pengajuan dinamis (data pemohon, formulir khusus/repeater, & syarat upload) |
+| `POST` | `/pelayanan/pengajuan-surat/{slug}` | `pelayanan.surat.store` | `Public\LetterApplicationController::store` | `throttle:letter-submit` (`10/10 menit`), enkripsi NIK/KK, simpan lampiran ke `private`, redirect ke katalog |
+| `GET` | `/pelayanan/verifikasi/{verificationCode}` | `pelayanan.surat.verify` | `Public\LetterApplicationController::verify` | Verifikasi keaslian nomor surat resmi yang telah diterbitkan desa |
+| `GET` | `/pelayanan/pengaduan` | `pelayanan.pengaduan.index` | `Public\ComplaintController::index` | Formulir aduan warga & papan ringkasan tindak lanjut publik teranonim (`404` bila `module_complaints_enabled = 0`) |
+| `POST` | `/pelayanan/pengaduan` | `pelayanan.pengaduan.store` | `Public\ComplaintController::store` | `throttle:complaint-submit` (`6/10 menit`), enkripsi nomor WA, lampiran ke `private`, redirect ke form aduan |
 
 ### 5.2 Rincian Perilaku Halaman & Modul Publik
 
@@ -589,6 +619,8 @@ Area pengelolaan internal ditempatkan di bawah prefix `/admin` (`admin.*`), dibu
 | `/admin/galeri` | `GalleryController` | `admin.galeri.{index,create,store,edit,update,destroy,items.*}` | `gallery.manage` |
 | `/admin/video` | `VideoController` | `admin.video.*` | `videos.manage` |
 | `/admin/dokumen` | `DocumentController` | `admin.dokumen.{index,create,store,edit,update,review,unduh}` | `documents.{view,upload,review,publish,archive}` |
+| `/admin/surat` | `LetterManagementController` | `admin.surat.{index,show,process,cetak,notify-wa,dokumen.download,templates.*}` | `letters.{view,verify,approve,templates}` |
+| `/admin/pengaduan` | `ComplaintManagementController` | `admin.pengaduan.{index,show,update,dokumen.download}` | `complaints.{view,manage,publish}` |
 | `/admin/pengguna` | `UserManagementController` | `admin.pengguna.{index,store,edit,update}` | `users.manage` (+ guard Super Admin) |
 | `/admin/peran` | `RoleManagementController` | `admin.peran.{index,store,update,permissions.update,destroy}` | `roles.manage` / `permissions.manage` |
 | `/admin/pengaturan` | `SettingAndAuditController` | `admin.pengaturan.{edit,update}` | `settings.manage` |
@@ -596,7 +628,7 @@ Area pengelolaan internal ditempatkan di bawah prefix `/admin` (`admin.*`), dibu
 
 ### 6.3 Matriks Role & Permission (`RoleAndPermissionSeeder`)
 
-Sistem mendefinisikan **58 permission granular** pada guard `admin` dan **4 role bawaan sistem** (yang dilindungi dari perubahan nama atau penghapusan oleh `RoleManagementController`):
+Sistem mendefinisikan **65 permission granular** pada guard `admin` dan **4 role bawaan sistem** (yang dilindungi dari perubahan nama atau penghapusan oleh `RoleManagementController`):
 
 #### Pembagian Tanggung Jawab 4 Role Bawaan
 
@@ -611,9 +643,11 @@ Sistem mendefinisikan **58 permission granular** pada guard `admin` dan **4 role
 | **Galeri, Video, Media, Dokumen** | Penuh | `gallery.manage`, `videos.manage`, `media.upload`, `documents.{view,upload}` | `documents.{view,review,publish,archive}` | — |
 | **Impor Excel/CSV** | Penuh | — | — | `imports.{view,create,preview,commit}` |
 | **Layanan Warga, PPID, & Pesan Kontak** | Penuh | `services.{view,manage}`, `contact_messages.{view,manage}` | `services.{view,manage,publish}` | — |
+| **Pengajuan Surat Online (12 Surat)** | Penuh | `letters.{view,verify,approve}` | `letters.{view,verify,approve,templates}` | `letters.{view,verify}` |
+| **Pengaduan Masyarakat** | Penuh | `complaints.{view,manage}` | `complaints.{view,manage,publish}` | `complaints.view` |
 | **Pengguna, Role, Pengaturan, Audit Log** | `users.manage`, `roles.manage`, `permissions.manage`, `settings.manage`, `audit_logs.view` | — | — | — |
 
-#### Daftar Lengkap 58 Permission Sistem
+#### Daftar Lengkap 65 Permission Sistem
 
 1. **Profil & Kelembagaan (5):** `village_profile.manage`, `greetings.manage`, `greetings.publish`, `officials.manage`, `regions.manage`
 2. **Berita, Pengumuman, Agenda (9):** `news.view`, `news.create`, `news.update`, `news.review`, `news.publish`, `news.archive`, `announcements.manage`, `announcements.publish`, `events.manage`
@@ -627,6 +661,8 @@ Sistem mendefinisikan **58 permission granular** pada guard `admin` dan **4 role
 10. **Administrasi Sistem (5):** `users.manage`, `roles.manage`, `permissions.manage`, `settings.manage`, `audit_logs.view`
 11. **Pesan Kontak (2):** `contact_messages.view`, `contact_messages.manage`
 12. **Layanan Warga & PPID (3):** `services.view`, `services.manage`, `services.publish`
+13. **Pengajuan Surat Online (4):** `letters.view`, `letters.verify`, `letters.approve`, `letters.templates`
+14. **Pengaduan Masyarakat (3):** `complaints.view`, `complaints.manage`, `complaints.publish`
 
 #### Manajemen Role Kustom & Proteksi Eskalasi Hak Akses
 
@@ -1078,6 +1114,8 @@ Setiap aksi mutasi administratif direkam ke tabel `audit_logs` dengan `entity_ty
 | `GalleryController` | `galeri/{index,form}.blade.php` | `gallery_albums` (`create`/`update`/`delete`), `gallery_items` (`create`/`delete`) | Unggah multi-item foto dengan wajib `alt_text`, hapus foto otomatis membersihkan aset tak terpakai bila user punya `media.delete`. |
 | `VideoController` | `video/{index,form}.blade.php` | `village_videos` (`create`/`update`/`delete`) | Ekstraksi & validasi ID video YouTube resmi (`extractYoutubeId`), opsional durasi detik & thumbnail custom. |
 | `DocumentController` | `dokumen/{index,form}.blade.php` | `public_documents` (`create`/`update`/`review`) | Menyimpan berkas fisik ke disk `private` (`uploadPrivateDocument`), mengunci `visibility = 'private'` bagi non-publisher, & menyediakan `downloadInternal`. |
+| `LetterManagementController` | `surat/{index,show,templates,template-edit}.blade.php` | `letter_application` (`letter_approve`/`letter_reject`), `letter_template` (`update`) | Antrean pengajuan 12 surat warga, unduh berkas privat, keputusan `Approve` (otomatis nomor surat, isi template, WA pickup, cetak A4) atau `Reject` (wajib alasan), serta editor template surat. |
+| `ComplaintManagementController` | `pengaduan/{index,show}.blade.php` | `village_complaints` (`update`) | Daftar & filter aduan warga, unduh lampiran & unggah bukti tindak lanjut (`private`), tanggapan resmi + catatan internal, tautan WA, serta saklar ringkasan publik teranonim (`complaints.publish`). |
 | `UserManagementController` | `pengguna/{index,edit}.blade.php` | `admin_users` (`create`/`update`) | Manajemen akun, blokir edit akun `Super Admin` oleh non-`Super Admin`, cegah nonaktif diri sendiri, & hapus sesi DB saat nonaktif/ubah password. |
 | `RoleManagementController` | `peran/index.blade.php` | `roles` (`create`/`update`/`update_permissions`/`delete`) | Manajemen role kustom & matriks permission per domain; melindungi 4 role bawaan dari ubah nama/hapus. |
 | `SettingAndAuditController` | `pengaturan/edit.blade.php`, `audit-log/index.blade.php` | `site_settings` (`update`) | Toggle 6 saklar modul, tahun footer, editor GeoJSON batas wilayah, & filter audit log (per admin, action, entity_type, paginasi 25). |
@@ -1095,11 +1133,12 @@ Setiap aksi mutasi administratif direkam ke tabel `audit_logs` dengan `entity_ty
 | `pages/dokumen/` | `index.blade.php`, `detail.blade.php` | Daftar arsip regulasi/dokumen publik serta halaman pratinjau metadata & tombol unduh. |
 | `pages/pembangunan/` | `_tabs.blade.php`, `index.blade.php`, `realisasi.blade.php`, `realisasi-detail.blade.php`, `anggaran.blade.php` | Modul opsional pembangunan, proyek realisasi fisik, & transparansi APBDes (navigasi tab lokal terisolasi). |
 | `pages/layanan/` | `index.blade.php`, `detail.blade.php`, `ppid.blade.php` | Modul opsional panduan syarat layanan loket (tanpa NIK) & Daftar Informasi Publik PPID. |
+| `pages/pelayanan/` | `index.blade.php`, `create.blade.php`, `digital-letter.blade.php`, `verify.blade.php`, `pengaduan/index.blade.php` | Katalog & form dinamis 12 surat online, cetak dokumen A4 terisi data pemohon, verifikasi nomor surat, & form pengaduan + ringkasan tindak lanjut teranonim. |
 | `pages/seo/` | `sitemap.blade.php`, `sitemap-page.blade.php` | Renderer XML `sitemap.xml` dan halaman Peta Situs HTML. |
 
 ---
 
-### 10.5 Pengujian Otomatis (61 Kasus Uji di 15 Berkas) & Pipeline CI/CD
+### 10.5 Pengujian Otomatis (68 Kasus Uji di 17 Berkas) & Pipeline CI/CD
 
 Seluruh skenario regresi, batasan privasi Phase 1, RBAC, alur editorial, pipeline impor, keamanan HTTP/CSP, hingga *backup/restore drill* diuji secara otomatis menggunakan `phpunit/phpunit` (`^12.5.12`).
 
@@ -1119,6 +1158,8 @@ Seluruh skenario regresi, batasan privasi Phase 1, RBAC, alur editorial, pipelin
 | [ProductionHardeningTest.php](../tests/Feature/ProductionHardeningTest.php) | 8 | Header `COOP`, `Permissions-Policy`, & CSP nonced publik tanpa `script-src 'unsafe-inline'`; header `no-store` & CSP admin; HSTS & `upgrade-insecure-requests` saat HTTPS production; jadwal backup cron & `portal:security-check`; cache query beranda & anggaran; mode *click-to-load* peta beranda & kompresi WebP `portal:optimize-images`; konfirmasi penghapusan total tabel & aset aspirasi warga; serta tag `<link rel="canonical">` & `og:url` bersih tanpa query string. |
 | [BackupAndRestoreCommandTest.php](../tests/Feature/BackupAndRestoreCommandTest.php) | 1 | Eksekusi end-to-end `portal:backup` menghasilkan arsip ZIP bermuatan DB + berkas public/private + manifest SHA-256, diikuti verifikasi sukses via `portal:restore --verify-only`. |
 | [SecurityAuditRemediationTest.php](../tests/Feature/SecurityAuditRemediationTest.php) | 6 | Regression test pasca audit keamanan: blokir bypass publish produk & mutasi anak entitas `Published` (UMKM, APBDes, Statistik, Pembangunan); penolakan Zip Slip & path manifest traversal di `portal:restore`; blokir URL protocol-relative `//` & skema non-`http`/`https` pada PPID & profil sosial; sanitasi fallback popup peta ke `textContent` & pengetatan `img-src` CSP; pengabaian wildcard murni `%%%%` di pencarian & validasi MIME `.xlsx`; serta kebijakan kompleksitas password & larangan eskalasi `Super Admin` oleh role delegasi. |
+| [LetterApplicationModuleTest.php](../tests/Feature/LetterApplicationModuleTest.php) | 4 | Verifikasi 12 jenis surat tanpa tabel SID terlarang & penonaktifan pelacakan `/pelayanan/lacak` (`404`); validasi tanggal lahir Indonesia & MIME unggahan ke disk `private` serta enkripsi NIK/KK; hak akses `Operator Data` vs `Admin Desa`/`Editor` (`approve`/`reject` wajib alasan, auto-WhatsApp, cetak template terisi data warga); serta repeater Ahli Waris, editor template, dan toggle modul surat. |
+| [VillageComplaintModuleTest.php](../tests/Feature/VillageComplaintModuleTest.php) | 3 | Verifikasi skema `village_complaints` tanpa tabel terlarang & penonaktifan pelacakan `/pelayanan/pengaduan/lacak` (`404`); enkripsi nomor WA pelapor & lampiran privat; RBAC tindak lanjut (`Operator Data` baca saja, `Admin Desa` kelola & unggah bukti privat, `Editor` publikasi ringkasan teranonim tanpa kebocoran catatan internal), serta toggle modul pengaduan. |
 | [ExampleTest.php](../tests/Feature/ExampleTest.php) & [Unit/ExampleTest.php](../tests/Unit/ExampleTest.php) | 2 | Smoke test kesiapan beranda (`200`) dan sanity check unit PHPUnit. |
 
 #### B. Pipeline Continuous Integration ([.github/workflows/tests.yml](../.github/workflows/tests.yml))
@@ -1887,7 +1928,7 @@ Indeks komposit: `['status', 'classification', 'published_year']`.
 
 ---
 
-## Lampiran B: Katalog Model Eloquent, Relasi, Scope, & Helper Domain (42 Model)
+## Lampiran B: Katalog Model Eloquent, Relasi, Scope, & Helper Domain (51 Model)
 
 Seluruh logika domain di `app/Models/` dikelompokkan berdasarkan perannya agar query publik dan mutasi admin berjalan konsisten:
 
@@ -1935,6 +1976,15 @@ Seluruh logika domain di `app/Models/` dikelompokkan berdasarkan perannya agar q
 | `VillageWorkUpdate` | `village_work_updates` | Cast `report_date` -> `date` | `work()`, `photoMedia()`, `recorder()`. |
 | `PublicServiceGuide` | `public_service_guides` | Cast `category` & `status` ke enum, JSON -> `array` | `scopePublished()`, `formDocument()`, `creator()`, `reviewer()`, `generateUniqueSlug()`. |
 | `PpidInformationItem` | `ppid_information_items` | Cast `classification` & `status` ke enum | `scopePublished()`, `document()`, `creator()`, `generateUniqueSlug()`. |
+| `LetterType` | `letter_types` | Cast `form_schema_json` -> `array` | `requirements()`, `templates()`, `activeTemplate()`, `applications()`, `scopeActive()`, `fieldDefinitions()`. |
+| `LetterRequirement` | `letter_requirements` | Urutan `sort_order` | `letterType()`, `documents()`. |
+| `LetterTemplate` | `letter_templates` | Versi template & format penomoran | `letterType()`, `updater()`. |
+| `LetterApplication` | `letter_applications` | `SoftDeletes`; NIK/KK terenkripsi + HMAC | `letterType()`, `dataItems()`, `documents()`, `histories()`, `signedDocumentMedia()`, `decryptedNik()`, `decryptedKk()`, `maskedNik()`, `whatsappHref()`. |
+| `LetterApplicationData` | `letter_application_data` | Cast `value_json` -> `array` | `application()`. |
+| `LetterDocument` | `letter_documents` | Cast `verification_status` -> `LetterDocumentStatus` | `application()`, `requirement()`, `mediaAsset()`, `verifier()`. |
+| `LetterStatusHistory` | `letter_status_histories` | `$timestamps = false` | `application()`, `actor()`. |
+| `VillageComplaint` | `village_complaints` | `SoftDeletes`; nomor WA terenkripsi + HMAC | `administrativeUnit()`, `attachmentMedia()`, `resolutionMedia()`, `handler()`, `logs()`, `decryptedPhone()`, `maskedPhone()`, `publicReporterLabel()`, `whatsappHref()`. |
+| `VillageComplaintLog` | `village_complaint_logs` | `$timestamps = false` | `complaint()`, `actor()`. |
 
 ---
 
@@ -1988,3 +2038,14 @@ sequenceDiagram
 1. **Unggah & Pemeriksaan Privasi Awal:** `Operator Data` memilih `ImportDatasetKey` dan mengunggah berkas `.xlsx`/`.csv` (`<= 2048 KB`, `<= 2000 baris`). `SpreadsheetImportReader` mengecek MIME via `finfo`, memindai arsip `.xlsx` terhadap path traversal dan batas dekompresi `25 MB`, memblokir file bila terdapat salah satu dari 17 header pribadi UU PDP (`nik`, `kk`, `dtks`, dll.), lalu menyalin berkas ke `storage/app/private/imports` dan mengisi `import_staging_rows` per chunk `200` baris.
 2. **Mapping & Validasi Pratinjau:** Pada tahap mapping, sinonim header Indonesia dipetakan otomatis ke kolom template; `DatasetValidatorService` memeriksa konsistensi tipe, tanggal serial Excel, kode wilayah induk, serta duplikasi kunci dan menghitung rekap `insert`/`update`/`skip`/`error`.
 3. **Commit & Rollback:** Ketika `invalid_rows === 0`, `ImportCommitService::commit()` menuliskan baris valid ke tabel target (berstatus `pending_review` untuk dataset editorial/statistik), sambil menyimpan `before_snapshot_json` dan `applied_at` ke `import_batch_changes`. Jika suatu saat batch harus dibatalkan, `ImportRollbackService::rollback()` mengembalikan snapshot lama atau menghapus record sisipan—dan menolak rollback otomatis bila salah satu baris sudah terlanjur berstatus `Published` atau diubah manual setelah `applied_at`.
+
+### C.5 Alur Pengajuan Surat Online, Keputusan Admin, WhatsApp, & Cetak Template
+
+1. **Pengajuan Warga (Tanpa Login & Tanpa Pelacakan):** Warga memilih 1 dari 12 jenis surat di `/pelayanan/pengajuan-surat`, mengisi data pemohon dan formulir dinamis (termasuk repeater ahli waris bila `SKAW`), serta mengunggah berkas PDF/JPG/PNG. `LetterApplicationService::submit()` mengenkripsi NIK/KK (`Crypt::encryptString`), menyimpan berkas ke disk `private/letter-documents`, lalu mengarahkan kembali ke `/pelayanan/pengajuan-surat` dengan banner konfirmasi tanpa pelacakan publik (`/pelayanan/lacak` ditutup dengan `404`).
+2. **Keputusan Admin (`Approve` / `Reject`):** Petugas membuka `/admin/surat/{id}`, mengunduh lampiran warga dari disk `private`, lalu memilih **Setujui** atau **Tolak** (wajib mengisi `rejection_reason`).
+3. **Otomasi Template, WhatsApp, & Cetak A4:** Saat disetujui, `LetterTemplateRendererService` menerbitkan nomor surat resmi dan mengisi template dengan data pemohon (ter-escape XSS `e()`), `WhatsappNotificationService` langsung mengirim pesan via gateway (jika `webhook_gateway`) atau menyiapkan tautan `wa.me` siap klik untuk mengabari warga mengambil surat, dan `/admin/surat/{id}/cetak` menyajikan surat resmi A4 siap cetak.
+
+### C.6 Alur Pengaduan Masyarakat & Ringkasan Publik Teranonim
+
+1. **Penyampaian Aduan Warga:** Melalui `POST /pelayanan/pengaduan` (`throttle:complaint-submit`), warga mengirim judul, kategori, wilayah, uraian, nomor WhatsApp terenkripsi, opsi `is_anonymous`, dan lampiran opsional (`private/complaint-attachments`). Sistem mengembalikan konfirmasi kode tiket `ADU-YYYY-NNNNN` tanpa halaman pelacakan publik.
+2. **Penanganan & Publikasi Ringkasan:** `Admin Desa` atau `Editor` menindaklanjuti pengaduan di `/admin/pengaduan/{id}` dengan status, prioritas, tanggapan resmi, catatan internal, dan unggahan bukti tindak lanjut (`private`). Hanya akun dengan izin `complaints.publish` (`Editor` / `Super Admin`) yang dapat menayangkan ringkasan teranonim ke halaman `/pelayanan/pengaduan` tanpa menampilkan nama lengkap pelapor, nomor WhatsApp, email, maupun catatan internal.

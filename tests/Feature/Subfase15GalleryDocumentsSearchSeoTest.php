@@ -181,7 +181,7 @@ class Subfase15GalleryDocumentsSearchSeoTest extends TestCase
 
         $this->actingAs($this->adminDesa, 'admin')
             ->post(route('admin.video.store'), [
-                'title' => 'Profil Desa Satria Mekar 2026',
+                'title' => 'Profil Desa Satriamekar 2026',
                 'external_url' => 'https://youtu.be/dQw4w9WgXcQ',
                 'duration_seconds' => 185,
                 'is_featured' => '1',
@@ -191,7 +191,9 @@ class Subfase15GalleryDocumentsSearchSeoTest extends TestCase
 
         $this->get('/galeri/video')
             ->assertStatus(200)
-            ->assertSee('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ');
+            ->assertSee('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ')
+            ->assertSee('Putar video: Profil Desa Satriamekar 2026')
+            ->assertSee('<template x-if="playing">', false);
     }
 
     public function test_cross_module_search_excludes_draft_expired_and_private_content(): void
@@ -201,7 +203,7 @@ class Subfase15GalleryDocumentsSearchSeoTest extends TestCase
         NewsPost::query()->create([
             'category_id' => $newsCategory->id,
             'author_id' => $this->adminDesa->id,
-            'title' => 'Program Ketahanan Pangan Satria Mekar',
+            'title' => 'Program Ketahanan Pangan Satriamekar',
             'slug' => 'program-ketahanan-pangan-satria-mekar',
             'body' => '<p>Detail program pangan.</p>',
             'status' => ContentStatus::Published->value,
@@ -228,7 +230,7 @@ class Subfase15GalleryDocumentsSearchSeoTest extends TestCase
 
         $this->get('/pencarian?q=Ketahanan+Pangan')
             ->assertStatus(200)
-            ->assertSee('Program Ketahanan Pangan Satria Mekar')
+            ->assertSee('Program Ketahanan Pangan Satriamekar')
             ->assertDontSee('Program Ketahanan Pangan Rahasia Draft')
             ->assertDontSee('Pengumuman Ketahanan Pangan Kedaluwarsa');
     }
