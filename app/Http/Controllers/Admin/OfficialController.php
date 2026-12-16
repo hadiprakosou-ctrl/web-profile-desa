@@ -10,6 +10,7 @@ use App\Models\VillageOfficial;
 use App\Services\AuditLogService;
 use App\Services\MediaStorageService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
@@ -20,7 +21,7 @@ class OfficialController extends Controller
         private readonly MediaStorageService $mediaStorage,
     ) {}
 
-    public function index(): View
+    public function index(Request $request): View
     {
         $positions = OrganizationalPosition::query()
             ->with('parent')
@@ -32,7 +33,12 @@ class OfficialController extends Controller
             ->orderBy('display_order')
             ->paginate(15);
 
-        return view('admin.perangkat.index', compact('positions', 'officials'));
+        $editId = $request->integer('edit');
+        $editingOfficial = $editId > 0
+            ? VillageOfficial::query()->with(['position', 'photoMedia'])->find($editId)
+            : null;
+
+        return view('admin.perangkat.index', compact('positions', 'officials', 'editingOfficial'));
     }
 
     public function storePosition(SaveOrganizationalPositionRequest $request): RedirectResponse
@@ -107,14 +113,21 @@ class OfficialController extends Controller
         ];
 
         if ($request->hasFile('photo')) {
+            $oldPhoto = $official->photoMedia;
             $data['photo_media_id'] = $this->mediaStorage->uploadPublicImage(
                 file: $request->file('photo'),
                 altText: 'Foto '.$request->validated('name'),
                 uploadedBy: Auth::guard('admin')->id(),
             )->id;
+        } else {
+            $oldPhoto = null;
         }
 
         $official->update($data);
+
+        if ($oldPhoto) {
+            $this->mediaStorage->deleteIfUnreferenced($oldPhoto);
+        }
 
         $this->audit->record(
             action: 'update',
@@ -126,5 +139,29 @@ class OfficialController extends Controller
         return redirect()
             ->route('admin.perangkat.index')
             ->with('success', 'Data perangkat desa berhasil diperbarui.');
+    }
+
+    public function destroyOfficial(VillageOfficial $official): RedirectResponse
+    {
+        $name = $official->name;
+        $id = $official->id;
+        $photo = $official->photoMedia;
+
+        $official->delete();
+
+        if ($photo) {
+            $this->mediaStorage->deleteIfUnreferenced($photo);
+        }
+
+        $this->audit->record(
+            action: 'delete',
+            entityType: 'village_officials',
+            entityId: $id,
+            summary: "Menghapus data perangkat desa: {$name}",
+        );
+
+        return redirect()
+            ->route('admin.perangkat.index')
+            ->with('success', "Data perangkat desa {$name} berhasil dihapus.");
     }
 }

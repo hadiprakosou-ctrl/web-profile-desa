@@ -10,6 +10,8 @@ class SiteSetting extends Model
 {
     public const CREATED_AT = null;
 
+    private const REQUEST_CACHE_ATTR = '_memo_site_settings_all';
+
     protected $fillable = [
         'setting_key',
         'setting_value',
@@ -28,8 +30,17 @@ class SiteSetting extends Model
 
     protected static function booted(): void
     {
-        static::saved(fn () => Cache::forget('site_settings.all'));
-        static::deleted(fn () => Cache::forget('site_settings.all'));
+        static::saved(static fn () => self::forgetCache());
+        static::deleted(static fn () => self::forgetCache());
+    }
+
+    public static function forgetCache(): void
+    {
+        Cache::forget('site_settings.all');
+
+        if (app()->bound('request')) {
+            request()->attributes->remove(self::REQUEST_CACHE_ATTR);
+        }
     }
 
     public function updater(): BelongsTo
@@ -49,12 +60,25 @@ class SiteSetting extends Model
 
     public static function allCached(): array
     {
-        return Cache::rememberForever('site_settings.all', function (): array {
+        if (app()->bound('request') && request()->attributes->has(self::REQUEST_CACHE_ATTR)) {
+            /** @var array<string, mixed> $memoized */
+            $memoized = request()->attributes->get(self::REQUEST_CACHE_ATTR);
+
+            return $memoized;
+        }
+
+        $settings = Cache::rememberForever('site_settings.all', function (): array {
             return self::query()
                 ->get()
                 ->mapWithKeys(fn (self $setting): array => [$setting->setting_key => $setting->typedValue()])
                 ->all();
         });
+
+        if (app()->bound('request')) {
+            request()->attributes->set(self::REQUEST_CACHE_ATTR, $settings);
+        }
+
+        return $settings;
     }
 
     public static function getValue(string $key, mixed $default = null): mixed

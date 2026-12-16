@@ -33,7 +33,7 @@ class DocumentCategorySeeder extends Seeder
             [
                 'name' => 'Peta & Profil Resmi Desa',
                 'slug' => 'peta-profil-resmi',
-                'description' => 'Dokumen profil dan peta resmi wilayah Desa Satria Mekar.',
+                'description' => 'Dokumen profil dan peta resmi wilayah Desa Satriamekar.',
             ],
         ];
 

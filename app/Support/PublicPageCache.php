@@ -12,24 +12,56 @@ class PublicPageCache
 
     public const BUDGET_VERSION_KEY = 'portal.cache_ver.budget';
 
+    private const HOME_REQ_ATTR = '_memo_portal_cache_home_ver';
+
+    private const BUDGET_REQ_ATTR = '_memo_portal_cache_budget_ver';
+
     public static function homeVersion(): int
     {
-        return (int) Cache::rememberForever(self::HOME_VERSION_KEY, fn (): int => 1);
+        if (app()->bound('request') && request()->attributes->has(self::HOME_REQ_ATTR)) {
+            return (int) request()->attributes->get(self::HOME_REQ_ATTR);
+        }
+
+        $version = (int) Cache::rememberForever(self::HOME_VERSION_KEY, fn (): int => 1);
+        if (app()->bound('request')) {
+            request()->attributes->set(self::HOME_REQ_ATTR, $version);
+        }
+
+        return $version;
     }
 
     public static function bumpHome(): void
     {
-        Cache::put(self::HOME_VERSION_KEY, self::homeVersion() + 1);
+        $next = ((int) Cache::rememberForever(self::HOME_VERSION_KEY, fn (): int => 1)) + 1;
+        Cache::put(self::HOME_VERSION_KEY, $next);
+
+        if (app()->bound('request')) {
+            request()->attributes->set(self::HOME_REQ_ATTR, $next);
+        }
     }
 
     public static function budgetVersion(): int
     {
-        return (int) Cache::rememberForever(self::BUDGET_VERSION_KEY, fn (): int => 1);
+        if (app()->bound('request') && request()->attributes->has(self::BUDGET_REQ_ATTR)) {
+            return (int) request()->attributes->get(self::BUDGET_REQ_ATTR);
+        }
+
+        $version = (int) Cache::rememberForever(self::BUDGET_VERSION_KEY, fn (): int => 1);
+        if (app()->bound('request')) {
+            request()->attributes->set(self::BUDGET_REQ_ATTR, $version);
+        }
+
+        return $version;
     }
 
     public static function bumpBudget(): void
     {
-        Cache::put(self::BUDGET_VERSION_KEY, self::budgetVersion() + 1);
+        $next = ((int) Cache::rememberForever(self::BUDGET_VERSION_KEY, fn (): int => 1)) + 1;
+        Cache::put(self::BUDGET_VERSION_KEY, $next);
+
+        if (app()->bound('request')) {
+            request()->attributes->set(self::BUDGET_REQ_ATTR, $next);
+        }
     }
 
     /**

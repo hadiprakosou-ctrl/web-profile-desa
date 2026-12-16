@@ -76,6 +76,12 @@ class SeoController extends Controller
             $staticUrls[] = route('layanan.index');
             $staticUrls[] = route('ppid.index');
         }
+        if (SiteSetting::isEnabled('module_letter_submission_enabled', false)) {
+            $staticUrls[] = route('pelayanan.surat.index');
+        }
+        if (SiteSetting::isEnabled('module_complaints_enabled', true)) {
+            $staticUrls[] = route('pelayanan.pengaduan.index');
+        }
 
         array_push($staticUrls,
             route('potensi.index'),

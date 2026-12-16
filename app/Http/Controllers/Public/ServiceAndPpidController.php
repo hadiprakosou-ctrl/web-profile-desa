@@ -18,15 +18,15 @@ class ServiceAndPpidController extends Controller
     {
         abort_unless(SiteSetting::isEnabled('module_service_guide_enabled', false), 404);
 
-        $search = trim((string) $request->query('q', ''));
+        [$search, $searchableText] = $this->normalizeSearchQuery($request);
         $categoryFilter = trim((string) $request->query('kategori', ''));
 
         $guides = PublicServiceGuide::published()
             ->with(['formDocument.mediaAsset'])
-            ->when($search !== '', function ($q) use ($search): void {
-                $q->where(function ($sub) use ($search): void {
-                    $sub->where('title', 'like', '%'.$search.'%')
-                        ->orWhere('summary', 'like', '%'.$search.'%');
+            ->when($searchableText !== '', function ($q) use ($searchableText): void {
+                $q->where(function ($sub) use ($searchableText): void {
+                    $sub->where('title', 'like', '%'.$searchableText.'%')
+                        ->orWhere('summary', 'like', '%'.$searchableText.'%');
                 });
             })
             ->when($categoryFilter !== '' && ServiceGuideCategory::tryFrom($categoryFilter), fn ($q) => $q->where('category', $categoryFilter))

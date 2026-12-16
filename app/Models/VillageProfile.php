@@ -12,6 +12,8 @@ class VillageProfile extends Model
 
     private const CACHE_KEY = 'village_profile.current_payload';
 
+    private const REQUEST_CACHE_ATTR = '_memo_village_profile_payload';
+
     protected $table = 'village_profile';
 
     protected $fillable = [
@@ -56,6 +58,10 @@ class VillageProfile extends Model
     {
         Cache::forget('village_profile.current');
         Cache::forget(self::CACHE_KEY);
+
+        if (app()->bound('request')) {
+            request()->attributes->remove(self::REQUEST_CACHE_ATTR);
+        }
     }
 
     public function logoMedia(): BelongsTo
@@ -75,19 +81,28 @@ class VillageProfile extends Model
 
     public static function current(): ?self
     {
-        // Simpan sebagai array primitif agar aman terhadap Laravel 13 serializable_classes => false
-        $payload = Cache::rememberForever(self::CACHE_KEY, function (): ?array {
-            $profile = self::query()->with(['logoMedia', 'heroMedia'])->first();
-            if (! $profile) {
-                return null;
-            }
+        $payload = null;
+        if (app()->bound('request') && request()->attributes->has(self::REQUEST_CACHE_ATTR)) {
+            $payload = request()->attributes->get(self::REQUEST_CACHE_ATTR);
+        } else {
+            // Simpan sebagai array primitif agar aman terhadap Laravel 13 serializable_classes => false
+            $payload = Cache::rememberForever(self::CACHE_KEY, function (): ?array {
+                $profile = self::query()->with(['logoMedia', 'heroMedia'])->first();
+                if (! $profile) {
+                    return null;
+                }
 
-            return [
-                'attributes' => $profile->getAttributes(),
-                'logo' => $profile->logoMedia?->getAttributes(),
-                'hero' => $profile->heroMedia?->getAttributes(),
-            ];
-        });
+                return [
+                    'attributes' => $profile->getAttributes(),
+                    'logo' => $profile->logoMedia?->getAttributes(),
+                    'hero' => $profile->heroMedia?->getAttributes(),
+                ];
+            });
+
+            if (app()->bound('request')) {
+                request()->attributes->set(self::REQUEST_CACHE_ATTR, $payload);
+            }
+        }
 
         if (! is_array($payload) || empty($payload['attributes'])) {
             return null;

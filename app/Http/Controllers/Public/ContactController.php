@@ -50,7 +50,7 @@ class ContactController extends Controller
 
         return redirect()
             ->route('kontak')
-            ->with('success', 'Pesan Anda telah diterima oleh Pemerintah Desa Satria Mekar.');
+            ->with('success', 'Pesan Anda telah diterima oleh Pemerintah Desa Satriamekar.');
     }
 
     public function privacyPolicy(): View

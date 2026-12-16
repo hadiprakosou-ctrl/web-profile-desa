@@ -26,8 +26,7 @@ class DocumentController extends Controller
 
     public function index(Request $request): View
     {
-        $search = mb_substr(trim((string) $request->query('q', '')), 0, 100);
-        $searchableText = trim(str_replace(['%', '_', '\\'], '', $search));
+        [$search, $searchableText] = $this->normalizeSearchQuery($request);
         $categorySlug = trim((string) $request->query('kategori', ''));
         $year = trim((string) $request->query('tahun', ''));
 

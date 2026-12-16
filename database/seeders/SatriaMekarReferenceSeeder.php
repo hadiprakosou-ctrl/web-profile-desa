@@ -42,11 +42,11 @@ class SatriaMekarReferenceSeeder extends Seeder
         VillageVision::query()->where('period_start', 2026)->where('period_end', 2032)->delete();
         VillageVision::query()->where('period_end', '!=', 2034)->update(['is_current' => false]);
 
-        // 1. Profil Resmi Desa Satria Mekar (tanpa mengasumsikan telepon/email/WA pribadi yang belum terverifikasi Pemdes)
+        // 1. Profil Resmi Desa Satriamekar (tanpa mengasumsikan telepon/email/WA pribadi yang belum terverifikasi Pemdes)
         $profile = VillageProfile::query()->first();
         $profilePayload = [
-            'village_name' => 'Desa Satria Mekar',
-            'official_name' => 'Pemerintah Desa Satriamekar (Satria Mekar)',
+            'village_name' => 'Desa Satriamekar',
+            'official_name' => 'Pemerintah Desa Satriamekar',
             'subdistrict_name' => 'Tambun Utara',
             'regency_name' => 'Kabupaten Bekasi',
             'province_name' => 'Jawa Barat',
@@ -171,7 +171,7 @@ class SatriaMekarReferenceSeeder extends Seeder
                 'headline' => 'Mewujudkan Tata Kelola Desa Satriamekar yang Transparan, Akuntabel, dan Melayani',
                 'excerpt' => 'Situs resmi Pemerintah Desa Satriamekar hadir untuk memperkuat keterbukaan informasi publik, penataan aset desa, serta pelayanan masyarakat yang cepat dan merata.',
                 'body' => $sanitizer->clean(
-                    '<p>Assalamu\'alaikum warahmatullahi wabarakatuh. Selamat datang di situs resmi Pemerintah Desa Satriamekar (Satria Mekar), Kecamatan Tambun Utara, Kabupaten Bekasi.</p>'
+                    '<p>Assalamu\'alaikum warahmatullahi wabarakatuh. Selamat datang di situs resmi Pemerintah Desa Satriamekar, Kecamatan Tambun Utara, Kabupaten Bekasi.</p>'
                     .'<p>Kehadiran situs ini bertujuan memudahkan seluruh warga, mulai dari Kampung Pisangan hingga kawasan permukiman di wilayah Desa Satriamekar, untuk mengakses informasi pemerintahan, layanan desa, dan perkembangan pembangunan secara terbuka.</p>'
                     .'<p>Pada masa bakti periode 2026 s.d. 2034, kami menaruh perhatian penuh pada keterbukaan informasi anggaran desa, penataan serta pengamanan aset milik desa, dan peningkatan mutu pelayanan dasar kesehatan, pendidikan, serta ketertiban lingkungan.</p>'
                     .'<p>Mari bersama-sama menjaga kerukunan dan membangun Desa Satriamekar yang tertib, aman, dan sejahtera.</p>'
@@ -189,7 +189,7 @@ class SatriaMekarReferenceSeeder extends Seeder
             ['title' => 'Sejarah dan Perkembangan Wilayah Desa Satriamekar'],
             [
                 'content' => $sanitizer->clean(
-                    '<p><strong>Desa Satriamekar</strong> (sering ditulis pula sebagai <strong>Desa Satria Mekar</strong>) merupakan salah satu desa di Kecamatan Tambun Utara, Kabupaten Bekasi, Provinsi Jawa Barat, dengan kode wilayah administratif Kemendagri <strong>32.16.05.2003</strong> dan luas wilayah sekitar <strong>4,50 km²</strong>.</p>'
+                    '<p><strong>Desa Satriamekar</strong> merupakan salah satu desa di Kecamatan Tambun Utara, Kabupaten Bekasi, Provinsi Jawa Barat, dengan kode wilayah administratif Kemendagri <strong>32.16.05.2003</strong> dan luas wilayah sekitar <strong>4,50 km²</strong>.</p>'
                     .'<p>Secara geografis, wilayah Desa Satriamekar terletak di bagian barat Kecamatan Tambun Utara dan berbatasan langsung dengan aliran Sungai Kali Bekasi di sisi barat yang memisahkannya dengan wilayah Kecamatan Babelan. Pusat aktivitas pemerintahan dan sosial masyarakat berkembang di kawasan <strong>Kampung Pisangan</strong> di sepanjang koridor Jl. Raya Pisangan, tempat Kantor Desa Satriamekar dan fasilitas pendidikan dasar seperti SDN Satria Mekar 01 dan SDN Satria Mekar 02 berada.</p>'
                     .'<p>Seiring pertumbuhan wilayah penyangga perkotaan di Kabupaten Bekasi, Desa Satriamekar mengalami perkembangan dari kawasan pedesaan agraris menjadi wilayah hunian yang dinamis dengan perpaduan permukiman warga kampung lama seperti Kampung Pisangan serta kawasan perumahan modern seperti Darmawangsa Residence.</p>'
                 ),
@@ -241,8 +241,8 @@ class SatriaMekarReferenceSeeder extends Seeder
         $vision = VillageVision::query()->updateOrCreate(
             ['period_start' => 2026, 'period_end' => 2034],
             [
-                'vision_text' => 'Mewujudkan Pemerintah Desa Satriamekar yang transparan, akuntabel, amanah dalam pengelolaan aset desa, serta menghadirkan pelayanan publik yang cepat, adil, dan merata bagi seluruh warga.',
-                'source_note' => 'Dokumen Visi & Misi Pemerintah Desa (Placeholder Simulasi).',
+                'vision_text' => 'Bersama Membangun Desa Maju dalam Pembangunan, kuat dalam kebersamaan, Sejahtera dalam kehidupan, Menuju Desa Satriamekar Berdaya',
+                'source_note' => 'Dokumen Visi & Misi Pemerintah Desa Satriamekar.',
                 'is_current' => true,
                 'status' => ContentStatus::Published,
                 'created_by' => $adminId,
@@ -252,10 +252,13 @@ class SatriaMekarReferenceSeeder extends Seeder
         );
 
         $missions = [
-            'Mewujudkan transparansi birokrasi pemerintahan desa serta keterbukaan informasi pengelolaan anggaran dan program pembangunan kepada masyarakat.',
-            'Melakukan inventarisasi, pengamanan, dan optimalisasi pengelolaan aset-aset kekayaan desa untuk kepentingan warga.',
-            'Meningkatkan kualitas pelayanan publik dasar, kesehatan, dan pendidikan secara humanis, cepat, dan merata.',
-            'Menjaga ketertiban lingkungan serta melakukan pengawasan dan evaluasi terhadap aktivitas keuangan informal yang meresahkan warga.',
+            'Mendorong Pembangunan Infrastruktur desa secara merata dan berkelanjutan',
+            'Meningkatkan Pelayanan Pemerintahan desa yang profesional, Jujur, Transfaran dan Akuntabel',
+            'Mengembangkan kualitas Pendidikan dan kesehatan untuk Kesejahteraan Warga',
+            'Meningkatkan rasa persatuan dan gotong royong dalam kehidupan bermasyarakat',
+            'Mengoptimalkan pemanfaatan teknologi informasi untuk mendukung tata kelola pemerintahan desa',
+            'Meningkatkan kapasitas dan peran aktif masyarakat dalam pembangunan desa',
+            'Meningkatkan minat bakat pemuda untuk menjadikan pemuda yang berdaya',
         ];
 
         foreach ($missions as $index => $missionText) {
@@ -270,6 +273,11 @@ class SatriaMekarReferenceSeeder extends Seeder
                 ]
             );
         }
+
+        VillageMission::query()
+            ->where('vision_id', $vision->id)
+            ->where('sort_order', '>', count($missions))
+            ->delete();
 
         // 8. Ringkasan Data Agregat Demografis Terpublikasi (hanya angka agregat terverifikasi, tanpa rekayasa rincian)
         DemographicSnapshot::query()->updateOrCreate(
@@ -304,7 +312,7 @@ class SatriaMekarReferenceSeeder extends Seeder
                     'title' => 'Fokus Tata Kelola Desa Satriamekar Periode 2026 s.d. 2034: Transparansi Anggaran, Aset Desa, dan Layanan Publik',
                     'excerpt' => 'Kepemimpinan Desa Satriamekar periode 2026 s.d. 2034 menempatkan keterbukaan informasi anggaran, inventarisasi aset desa, dan pelayanan warga sebagai agenda prioritas.',
                     'body' => $sanitizer->clean(
-                        '<p>Pemerintah Desa Satriamekar (Satria Mekar), Kecamatan Tambun Utara, Kabupaten Bekasi menegaskan arah tata kelola pemerintahan desa periode 2026 s.d. 2034 sebagai contoh publikasi portal resmi desa.</p>'
+                        '<p>Pemerintah Desa Satriamekar, Kecamatan Tambun Utara, Kabupaten Bekasi menegaskan arah tata kelola pemerintahan desa periode 2026 s.d. 2034 sebagai contoh publikasi portal resmi desa.</p>'
                         .'<p>Agenda prioritas tata kelola meliputi keterbukaan informasi anggaran dana desa kepada masyarakat, penataan serta inventarisasi aset milik desa agar termanfaatkan optimal untuk kepentingan warga, serta peningkatan mutu pelayanan dasar di bidang administrasi, kesehatan, dan pendidikan.</p>'
                         .'<p>Selain itu, Pemerintah Desa juga menekankan pentingnya pengawasan lingkungan bersama unsur masyarakat guna menjaga ketenteraman warga di seluruh wilayah desa.</p>'
                         .'<p><em>Catatan: Artikel ini merupakan contoh konten simulasi untuk pengembangan portal.</em></p>'

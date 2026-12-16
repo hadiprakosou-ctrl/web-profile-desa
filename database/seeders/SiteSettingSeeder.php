@@ -47,6 +47,18 @@ class SiteSettingSeeder extends Seeder
                 'is_public' => true,
             ],
             [
+                'setting_key' => 'module_letter_submission_enabled',
+                'setting_value' => '1',
+                'value_type' => 'boolean',
+                'is_public' => true,
+            ],
+            [
+                'setting_key' => 'module_complaints_enabled',
+                'setting_value' => '1',
+                'value_type' => 'boolean',
+                'is_public' => true,
+            ],
+            [
                 'setting_key' => 'footer_copyright_year',
                 'setting_value' => '2026',
                 'value_type' => 'string',

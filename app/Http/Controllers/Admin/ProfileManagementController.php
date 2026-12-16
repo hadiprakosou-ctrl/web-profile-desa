@@ -296,7 +296,7 @@ class ProfileManagementController extends Controller
     public function editHistory(): View
     {
         $history = VillageHistory::query()->with(['coverMedia', 'milestones'])->first()
-            ?? new VillageHistory(['title' => 'Sejarah Desa Satria Mekar', 'status' => ContentStatus::Draft]);
+            ?? new VillageHistory(['title' => 'Sejarah Desa Satriamekar', 'status' => ContentStatus::Draft]);
 
         return view('admin.sejarah.edit', compact('history'));
     }

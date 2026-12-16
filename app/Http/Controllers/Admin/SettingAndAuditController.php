@@ -28,6 +28,8 @@ class SettingAndAuditController extends Controller
             'module_development_enabled' => SiteSetting::isEnabled('module_development_enabled', false),
             'module_apbdes_enabled' => SiteSetting::isEnabled('module_apbdes_enabled', false),
             'module_service_guide_enabled' => SiteSetting::isEnabled('module_service_guide_enabled', false),
+            'module_letter_submission_enabled' => SiteSetting::isEnabled('module_letter_submission_enabled', true),
+            'module_complaints_enabled' => SiteSetting::isEnabled('module_complaints_enabled', true),
             'footer_copyright_year' => (int) SiteSetting::getValue('footer_copyright_year', 2026),
             'village_boundary_geojson' => (string) SiteSetting::getValue('village_boundary_geojson', ''),
         ];
@@ -46,6 +48,8 @@ class SettingAndAuditController extends Controller
             'module_development_enabled' => [$request->boolean('module_development_enabled') ? '1' : '0', 'boolean'],
             'module_apbdes_enabled' => [$request->boolean('module_apbdes_enabled') ? '1' : '0', 'boolean'],
             'module_service_guide_enabled' => [$request->boolean('module_service_guide_enabled') ? '1' : '0', 'boolean'],
+            'module_letter_submission_enabled' => [$request->boolean('module_letter_submission_enabled') ? '1' : '0', 'boolean'],
+            'module_complaints_enabled' => [$request->boolean('module_complaints_enabled') ? '1' : '0', 'boolean'],
             'footer_copyright_year' => [(string) $request->validated('footer_copyright_year'), 'integer'],
             'village_boundary_geojson' => [$rawGeoJson, 'json'],
         ];

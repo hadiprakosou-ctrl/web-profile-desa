@@ -14,8 +14,8 @@ class VillageProfileSeeder extends Seeder
         }
 
         VillageProfile::query()->create([
-            'village_name' => 'Desa Satria Mekar',
-            'official_name' => 'Pemerintah Desa Satria Mekar',
+            'village_name' => 'Desa Satriamekar',
+            'official_name' => 'Pemerintah Desa Satriamekar',
             'subdistrict_name' => 'Tambun Utara',
             'regency_name' => 'Kabupaten Bekasi',
             'province_name' => 'Jawa Barat',

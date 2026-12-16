@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             PotentialAndBusinessCategorySeeder::class,
             DocumentCategorySeeder::class,
             ImportTemplateSeeder::class,
+            LetterMasterSeeder::class,
             AdminUserSeeder::class,
             DemoRoleAccountsSeeder::class,
         ]);

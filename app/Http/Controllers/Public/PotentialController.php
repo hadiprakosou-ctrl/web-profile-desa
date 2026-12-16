@@ -51,7 +51,7 @@ class PotentialController extends Controller
 
     public function umkmIndex(Request $request): View
     {
-        $search = trim((string) $request->query('q', ''));
+        [$search, $searchableText] = $this->normalizeSearchQuery($request);
         $categorySlug = trim((string) $request->query('kategori', ''));
         $dusunCode = trim((string) $request->query('dusun', ''));
 
@@ -69,10 +69,10 @@ class PotentialController extends Controller
         $businesses = BusinessProfile::publishedPublic()
             ->with(['category', 'administrativeUnit', 'coverMedia'])
             ->withCount(['products' => fn ($q) => $q->published()])
-            ->when($search !== '', function ($q) use ($search): void {
-                $q->where(function ($sub) use ($search): void {
-                    $sub->where('business_name', 'like', '%'.$search.'%')
-                        ->orWhere('description', 'like', '%'.$search.'%');
+            ->when($searchableText !== '', function ($q) use ($searchableText): void {
+                $q->where(function ($sub) use ($searchableText): void {
+                    $sub->where('business_name', 'like', '%'.$searchableText.'%')
+                        ->orWhere('description', 'like', '%'.$searchableText.'%');
                 });
             })
             ->when($categorySlug !== '', fn ($q) => $q->whereHas('category', fn ($c) => $c->where('slug', $categorySlug)))

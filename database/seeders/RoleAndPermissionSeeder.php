@@ -95,6 +95,17 @@ class RoleAndPermissionSeeder extends Seeder
             'services.view' => 'Melihat panduan syarat layanan surat dan daftar PPID desa',
             'services.manage' => 'Mengelola panduan syarat layanan surat dan daftar informasi PPID',
             'services.publish' => 'Menerbitkan panduan layanan surat dan daftar PPID ke publik',
+
+            // Pengajuan Surat Online Warga (12 Jenis Surat)
+            'letters.view' => 'Melihat antrean pengajuan surat warga dan riwayat statusnya',
+            'letters.verify' => 'Memeriksa kelengkapan berkas syarat dan meminta revisi pemohon',
+            'letters.approve' => 'Menyetujui penerbitan nomor surat, mencetak, dan menyelesaikan pengajuan',
+            'letters.templates' => 'Mengelola master jenis surat, syarat, dan template isi surat resmi',
+
+            // Layanan Pengaduan & Aspirasi Masyarakat
+            'complaints.view' => 'Melihat pengaduan masyarakat yang masuk',
+            'complaints.manage' => 'Memverifikasi, menindaklanjuti, dan memberi tanggapan pengaduan warga',
+            'complaints.publish' => 'Menerbitkan ringkasan penanganan pengaduan teranonim ke portal publik',
         ];
 
         foreach ($permissions as $name => $description) {
@@ -125,6 +136,8 @@ class RoleAndPermissionSeeder extends Seeder
                     'documents.view', 'documents.upload',
                     'contact_messages.view', 'contact_messages.manage',
                     'services.view', 'services.manage',
+                    'letters.view', 'letters.verify', 'letters.approve',
+                    'complaints.view', 'complaints.manage',
                 ],
             ],
             'Editor' => [
@@ -139,6 +152,8 @@ class RoleAndPermissionSeeder extends Seeder
                     'umkm.manage', 'umkm.publish',
                     'documents.view', 'documents.review', 'documents.publish', 'documents.archive',
                     'services.view', 'services.manage', 'services.publish',
+                    'letters.view', 'letters.verify', 'letters.approve', 'letters.templates',
+                    'complaints.view', 'complaints.manage', 'complaints.publish',
                 ],
             ],
             'Operator Data' => [
@@ -150,6 +165,8 @@ class RoleAndPermissionSeeder extends Seeder
                     'works.view', 'works.create', 'works.update',
                     'potential.manage', 'umkm.manage',
                     'imports.view', 'imports.create', 'imports.preview', 'imports.commit',
+                    'letters.view', 'letters.verify',
+                    'complaints.view',
                 ],
             ],
         ];

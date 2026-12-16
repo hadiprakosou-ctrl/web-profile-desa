@@ -9,9 +9,12 @@ use App\Models\Event;
 use App\Models\GalleryAlbum;
 use App\Models\GalleryItem;
 use App\Models\HistoryMilestone;
+use App\Models\LetterApplication;
+use App\Models\LetterDocument;
 use App\Models\MediaAsset;
 use App\Models\NewsPost;
 use App\Models\PublicDocument;
+use App\Models\VillageComplaint;
 use App\Models\VillageGreeting;
 use App\Models\VillageHistory;
 use App\Models\VillageOfficial;
@@ -45,6 +48,12 @@ class MediaStorageService
         'application/pdf' => 'pdf',
         'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx',
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => 'xlsx',
+    ];
+
+    private const ALLOWED_LETTER_DOCUMENT_MIMES = [
+        'application/pdf' => 'pdf',
+        'image/jpeg' => 'jpg',
+        'image/png' => 'png',
     ];
 
     public function uploadPublicImage(
@@ -101,6 +110,50 @@ class MediaStorageService
             directoryPrefix: config('desa.storage.documents_dir', 'documents'),
             allowedMimes: self::ALLOWED_PRIVATE_DOCUMENT_MIMES,
             errorMessage: 'Format dokumen tidak diizinkan. Gunakan PDF, DOCX, atau XLSX.',
+            altText: $altText,
+            caption: $caption,
+            uploadedBy: $uploadedBy,
+        );
+    }
+
+    /**
+     * Dokumen persyaratan pengajuan surat warga (KTP, KK, dsb.) wajib disimpan di disk private terisolasi.
+     */
+    public function uploadPrivateLetterDocument(
+        UploadedFile $file,
+        ?string $altText = null,
+        ?string $caption = null,
+        ?int $uploadedBy = null,
+    ): MediaAsset {
+        return $this->storeToDisk(
+            file: $file,
+            disk: 'private',
+            visibility: 'private',
+            directoryPrefix: config('desa.storage.letter_documents_dir', 'letter-documents'),
+            allowedMimes: self::ALLOWED_LETTER_DOCUMENT_MIMES,
+            errorMessage: 'Format berkas persyaratan tidak diizinkan. Gunakan PDF, JPG, JPEG, atau PNG.',
+            altText: $altText,
+            caption: $caption,
+            uploadedBy: $uploadedBy,
+        );
+    }
+
+    /**
+     * Lampiran pengaduan warga dan foto tindak lanjut wajib disimpan di disk private terisolasi.
+     */
+    public function uploadPrivateComplaintAttachment(
+        UploadedFile $file,
+        ?string $altText = null,
+        ?string $caption = null,
+        ?int $uploadedBy = null,
+    ): MediaAsset {
+        return $this->storeToDisk(
+            file: $file,
+            disk: 'private',
+            visibility: 'private',
+            directoryPrefix: config('desa.storage.complaint_attachments_dir', 'complaint-attachments'),
+            allowedMimes: self::ALLOWED_LETTER_DOCUMENT_MIMES,
+            errorMessage: 'Format lampiran tidak diizinkan. Gunakan PDF, JPG, JPEG, atau PNG.',
             altText: $altText,
             caption: $caption,
             uploadedBy: $uploadedBy,
@@ -169,6 +222,10 @@ class MediaStorageService
             throw new RuntimeException("Gagal menyimpan berkas media ke penyimpanan {$disk}.");
         }
 
+        if ($disk === 'public' && in_array($finalMime, ['image/jpeg', 'image/png', 'image/webp'], true)) {
+            $this->ensureResponsiveVariants($storedPath, $finalMime);
+        }
+
         return MediaAsset::create([
             'original_name' => mb_substr($file->getClientOriginalName(), 0, 255),
             'stored_name' => $storedName,
@@ -218,7 +275,7 @@ class MediaStorageService
             return null;
         }
 
-        if ($mimeType === 'image/png') {
+        if ($mimeType === 'image/png' || $mimeType === 'image/webp') {
             if (function_exists('imagepalettetotruecolor')) {
                 @imagepalettetotruecolor($image);
             }
@@ -233,6 +290,10 @@ class MediaStorageService
             if ($resized !== false) {
                 imagealphablending($resized, false);
                 imagesavealpha($resized, true);
+                $transparent = imagecolorallocatealpha($resized, 0, 0, 0, 127);
+                if ($transparent !== false) {
+                    imagefilledrectangle($resized, 0, 0, $maxWidth, $newHeight, $transparent);
+                }
                 imagecopyresampled($resized, $image, 0, 0, 0, 0, $maxWidth, $newHeight, $origWidth, $origHeight);
                 imagedestroy($image);
                 $targetImage = $resized;
@@ -268,6 +329,72 @@ class MediaStorageService
         ];
     }
 
+    /**
+     * Buat varian WebP responsif untuk ukuran kartu dan thumbnail agar payload halaman tetap ringan.
+     *
+     * @param  array<int, int>  $widths
+     */
+    public function ensureResponsiveVariants(
+        string $relativePath,
+        string $mimeType,
+        array $widths = [96, 240, 320, 480, 640],
+        int $quality = 75,
+        bool $overwrite = false,
+    ): int {
+        if (! function_exists('imagewebp') || ! in_array($mimeType, ['image/jpeg', 'image/png', 'image/webp'], true)) {
+            return 0;
+        }
+
+        $disk = Storage::disk('public');
+        if (! $disk->exists($relativePath)) {
+            return 0;
+        }
+
+        $absolutePath = $disk->path($relativePath);
+        $dims = @getimagesize($absolutePath);
+        if (! is_array($dims) || ($dims[0] ?? 0) <= 0) {
+            return 0;
+        }
+
+        $origWidth = (int) $dims[0];
+        $created = 0;
+
+        foreach ($widths as $width) {
+            $width = (int) $width;
+            if ($width <= 0 || $origWidth <= $width) {
+                continue;
+            }
+            // Hindari membuat varian ikon 96w untuk foto besar agar jumlah file tetap hemat
+            if ($width < 120 && $origWidth > 256) {
+                continue;
+            }
+
+            $variantPath = MediaAsset::variantRelativePath($relativePath, $width);
+            if (! $overwrite && $disk->exists($variantPath)) {
+                continue;
+            }
+
+            $variantQuality = $width <= 320 ? min($quality, 58) : min($quality, 70);
+            $optimized = $this->createOptimizedWebpTemp($absolutePath, $mimeType, $width, $variantQuality);
+            if ($optimized === null) {
+                continue;
+            }
+
+            $stream = @fopen($optimized['temp_path'], 'rb');
+            $written = $stream !== false && $disk->put($variantPath, $stream);
+            if (is_resource($stream)) {
+                fclose($stream);
+            }
+            @unlink($optimized['temp_path']);
+
+            if ($written) {
+                $created++;
+            }
+        }
+
+        return $created;
+    }
+
     public function isReferenced(MediaAsset $asset): bool
     {
         return VillageProfile::query()
@@ -288,6 +415,12 @@ class MediaStorageService
             || GalleryItem::query()->where('media_asset_id', $asset->id)->exists()
             || VillageVideo::withTrashed()->where('thumbnail_media_id', $asset->id)->exists()
             || PublicDocument::withTrashed()->where('media_asset_id', $asset->id)->exists()
+            || LetterDocument::query()->where('media_asset_id', $asset->id)->exists()
+            || LetterApplication::withTrashed()->where('signed_document_media_id', $asset->id)->exists()
+            || VillageComplaint::withTrashed()
+                ->where('attachment_media_id', $asset->id)
+                ->orWhere('resolution_media_id', $asset->id)
+                ->exists()
             || VillageWork::query()->where('before_media_id', $asset->id)->orWhere('after_media_id', $asset->id)->exists()
             || VillageWorkUpdate::query()->where('photo_media_id', $asset->id)->exists();
     }
@@ -298,7 +431,13 @@ class MediaStorageService
             return false;
         }
 
-        Storage::disk($asset->storage_disk)->delete($asset->storage_path);
+        $disk = Storage::disk($asset->storage_disk);
+        $disk->delete($asset->storage_path);
+        if ($asset->storage_disk === 'public') {
+            foreach ([96, 240, 320, 480, 640] as $width) {
+                $disk->delete(MediaAsset::variantRelativePath((string) $asset->storage_path, $width));
+            }
+        }
         $asset->delete();
 
         return true;

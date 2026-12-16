@@ -31,14 +31,14 @@ class NewsController extends Controller
     public function index(Request $request): View
     {
         $status = trim((string) $request->query('status', ''));
-        $search = trim((string) $request->query('q', ''));
+        [$search, $searchableText] = $this->normalizeSearchQuery($request);
 
         $validStatuses = array_map(fn (ContentStatus $s) => $s->value, ContentStatus::cases());
 
         $posts = NewsPost::query()
             ->with(['category', 'author', 'reviewer', 'thumbnailMedia'])
             ->when(in_array($status, $validStatuses, true), fn ($q) => $q->where('status', $status))
-            ->when($search !== '', fn ($q) => $q->where('title', 'like', '%'.$search.'%'))
+            ->when($searchableText !== '', fn ($q) => $q->where('title', 'like', '%'.$searchableText.'%'))
             ->latest('updated_at')
             ->paginate(12)
             ->withQueryString();

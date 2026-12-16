@@ -21,6 +21,8 @@ class UpdateSiteSettingsRequest extends FormRequest
             'module_development_enabled' => ['nullable', 'boolean'],
             'module_apbdes_enabled' => ['nullable', 'boolean'],
             'module_service_guide_enabled' => ['nullable', 'boolean'],
+            'module_letter_submission_enabled' => ['nullable', 'boolean'],
+            'module_complaints_enabled' => ['nullable', 'boolean'],
             'footer_copyright_year' => ['required', 'integer', 'min:2020', 'max:2100'],
             'village_boundary_geojson' => ['nullable', 'string', 'max:200000'],
         ];

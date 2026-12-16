@@ -4,7 +4,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Konfigurasi Inti Portal Pemerintah Desa Satria Mekar (Phase 1)
+    | Konfigurasi Inti Portal Pemerintah Desa Satriamekar (Phase 1)
     |--------------------------------------------------------------------------
     */
 
@@ -13,6 +13,21 @@ return [
         'private_disk' => 'private',
         'documents_dir' => 'documents',
         'imports_dir' => 'imports',
+        'letter_documents_dir' => 'letter-documents',
+        'complaint_attachments_dir' => 'complaint-attachments',
+    ],
+
+    'letters' => [
+        'max_document_kb' => (int) env('LETTER_MAX_DOCUMENT_KB', 5120),
+        'retention_days' => max(7, (int) env('LETTER_RETENTION_DAYS', 90)),
+        'whatsapp_driver' => env('LETTER_WHATSAPP_DRIVER', 'manual_link'),
+        'whatsapp_endpoint' => env('LETTER_WHATSAPP_ENDPOINT'),
+        'whatsapp_token' => env('LETTER_WHATSAPP_TOKEN'),
+        'whatsapp_timeout' => (int) env('LETTER_WHATSAPP_TIMEOUT', 10),
+    ],
+
+    'complaints' => [
+        'max_attachment_kb' => (int) env('COMPLAINT_MAX_ATTACHMENT_KB', 4096),
     ],
 
     'import' => [

@@ -14,6 +14,7 @@ use App\Models\Event;
 use App\Models\GalleryAlbum;
 use App\Models\GalleryItem;
 use App\Models\MediaAsset;
+use App\Models\NewsCategory;
 use App\Models\NewsPost;
 use App\Models\PotentialCategory;
 use App\Models\PublicDocument;
@@ -31,80 +32,134 @@ class HomeController extends Controller
 {
     public function __invoke(): View
     {
+        $version = PublicPageCache::homeVersion();
         $profile = VillageProfile::current();
-
-        $greeting = VillageGreeting::published()
-            ->with(['photoMedia'])
-            ->latest('published_at')
-            ->first();
-
-        $featuredNews = NewsPost::published()
-            ->select(['id', 'category_id', 'title', 'slug', 'excerpt', 'body', 'thumbnail_media_id', 'is_featured', 'published_at'])
-            ->with(['category:id,name,slug', 'thumbnailMedia'])
-            ->orderByDesc('is_featured')
-            ->latest('published_at')
-            ->first();
-
-        $recentNews = NewsPost::published()
-            ->select(['id', 'category_id', 'title', 'slug', 'excerpt', 'body', 'thumbnail_media_id', 'is_featured', 'published_at'])
-            ->with(['category:id,name,slug', 'thumbnailMedia'])
-            ->when($featuredNews, fn ($q) => $q->where('id', '!=', $featuredNews->id))
-            ->latest('published_at')
-            ->limit(4)
-            ->get();
-
-        $announcements = Announcement::activePublic()
-            ->select(['id', 'title', 'slug', 'priority', 'starts_at', 'ends_at', 'created_at'])
-            ->orderByRaw("CASE priority WHEN 'penting' THEN 1 ELSE 2 END")
-            ->latest('starts_at')
-            ->latest('created_at')
-            ->limit(4)
-            ->get();
-
-        $upcomingEvents = Event::published()
-            ->select(['id', 'title', 'slug', 'location', 'starts_at', 'event_status', 'publish_status'])
-            ->whereIn('event_status', ['upcoming', 'ongoing'])
-            ->orderBy('starts_at')
-            ->limit(3)
-            ->get();
-
-        $developmentNews = NewsPost::published()
-            ->select(['id', 'category_id', 'title', 'slug', 'excerpt', 'body', 'published_at'])
-            ->with(['category:id,name,slug'])
-            ->whereHas('category', fn ($q) => $q->where('slug', 'pembangunan-desa'))
-            ->latest('published_at')
-            ->limit(2)
-            ->get();
-
-        $staticData = $this->cachedHomeStaticSections();
+        $feedData = $this->cachedHomeFeed($version);
+        $staticData = $this->cachedHomeStaticSections($version);
 
         return view('pages.home', [
             'profile' => $profile,
-            'greeting' => $greeting,
+            'greeting' => $feedData['greeting'],
             'boundaries' => $staticData['boundaries'],
             'latestSnapshot' => $staticData['latestSnapshot'],
             'regionCounts' => $staticData['regionCounts'],
-            'featuredNews' => $featuredNews,
-            'recentNews' => $recentNews,
-            'announcements' => $announcements,
-            'upcomingEvents' => $upcomingEvents,
+            'featuredNews' => $feedData['featuredNews'],
+            'recentNews' => $feedData['recentNews'],
+            'announcements' => $feedData['announcements'],
+            'upcomingEvents' => $feedData['upcomingEvents'],
             'featuredBusinesses' => $staticData['featuredBusinesses'],
             'featuredProducts' => $staticData['featuredProducts'],
             'featuredPotentials' => $staticData['featuredPotentials'],
             'featuredDocuments' => $staticData['featuredDocuments'],
             'galleryAlbums' => $staticData['galleryAlbums'],
             'currentVision' => $staticData['currentVision'],
-            'developmentNews' => $developmentNews,
+            'developmentNews' => $feedData['developmentNews'],
         ]);
     }
 
     /**
      * @return array<string, mixed>
      */
-    private function cachedHomeStaticSections(): array
+    private function cachedHomeFeed(int $version): array
     {
-        $version = PublicPageCache::homeVersion();
+        /** @var array<string, mixed> $raw */
+        $raw = Cache::remember("home.feed.v{$version}", now()->addMinutes(5), function (): array {
+            $greeting = VillageGreeting::published()
+                ->with(['photoMedia'])
+                ->latest('published_at')
+                ->first();
 
+            $featuredNews = NewsPost::published()
+                ->select(['id', 'category_id', 'title', 'slug', 'excerpt', 'body', 'thumbnail_media_id', 'is_featured', 'published_at'])
+                ->with(['category:id,name,slug', 'thumbnailMedia'])
+                ->orderByDesc('is_featured')
+                ->latest('published_at')
+                ->first();
+
+            $recentNews = NewsPost::published()
+                ->select(['id', 'category_id', 'title', 'slug', 'excerpt', 'body', 'thumbnail_media_id', 'is_featured', 'published_at'])
+                ->with(['category:id,name,slug', 'thumbnailMedia'])
+                ->when($featuredNews, fn ($q) => $q->where('id', '!=', $featuredNews->id))
+                ->latest('published_at')
+                ->limit(4)
+                ->get();
+
+            $announcements = Announcement::activePublic()
+                ->select(['id', 'title', 'slug', 'priority', 'starts_at', 'ends_at', 'created_at'])
+                ->orderByRaw("CASE priority WHEN 'penting' THEN 1 ELSE 2 END")
+                ->latest('starts_at')
+                ->latest('created_at')
+                ->limit(4)
+                ->get();
+
+            $upcomingEvents = Event::published()
+                ->select(['id', 'title', 'slug', 'location', 'starts_at', 'event_status', 'publish_status'])
+                ->whereIn('event_status', ['upcoming', 'ongoing'])
+                ->orderBy('starts_at')
+                ->limit(3)
+                ->get();
+
+            $developmentNews = NewsPost::published()
+                ->select(['id', 'category_id', 'title', 'slug', 'excerpt', 'body', 'published_at'])
+                ->with(['category:id,name,slug'])
+                ->whereHas('category', fn ($q) => $q->where('slug', 'pembangunan-desa'))
+                ->latest('published_at')
+                ->limit(2)
+                ->get();
+
+            $serializePost = static fn (NewsPost $post): array => [
+                'attributes' => $post->getAttributes(),
+                'category' => $post->category?->getAttributes(),
+                'thumbnailMedia' => $post->relationLoaded('thumbnailMedia') ? $post->thumbnailMedia?->getAttributes() : null,
+            ];
+
+            return [
+                'greeting' => $greeting ? [
+                    'attributes' => $greeting->getAttributes(),
+                    'photoMedia' => $greeting->photoMedia?->getAttributes(),
+                ] : null,
+                'featuredNews' => $featuredNews ? $serializePost($featuredNews) : null,
+                'recentNews' => $recentNews->map($serializePost)->all(),
+                'announcements' => $announcements->map(fn (Announcement $a): array => $a->getAttributes())->all(),
+                'upcomingEvents' => $upcomingEvents->map(fn (Event $e): array => $e->getAttributes())->all(),
+                'developmentNews' => $developmentNews->map($serializePost)->all(),
+            ];
+        });
+
+        $hydratePost = static function (NewsPost $post, array $row): void {
+            $post->setRelation('category', PublicPageCache::hydrateModel(NewsCategory::class, $row['category'] ?? null));
+            $post->setRelation('thumbnailMedia', PublicPageCache::hydrateModel(MediaAsset::class, $row['thumbnailMedia'] ?? null));
+        };
+
+        $greeting = isset($raw['greeting'])
+            ? tap(
+                PublicPageCache::hydrateModel(VillageGreeting::class, $raw['greeting']['attributes'] ?? null),
+                fn (?VillageGreeting $g) => $g?->setRelation('photoMedia', PublicPageCache::hydrateModel(MediaAsset::class, $raw['greeting']['photoMedia'] ?? null))
+            )
+            : null;
+
+        $featuredNews = isset($raw['featuredNews'])
+            ? tap(
+                PublicPageCache::hydrateModel(NewsPost::class, $raw['featuredNews']['attributes'] ?? null),
+                fn (?NewsPost $p) => $p ? $hydratePost($p, $raw['featuredNews']) : null
+            )
+            : null;
+
+        return [
+            'greeting' => $greeting,
+            'featuredNews' => $featuredNews,
+            'recentNews' => PublicPageCache::hydrateCollection(NewsPost::class, $raw['recentNews'] ?? [], $hydratePost),
+            'announcements' => PublicPageCache::hydrateCollection(Announcement::class, $raw['announcements'] ?? []),
+            'upcomingEvents' => PublicPageCache::hydrateCollection(Event::class, $raw['upcomingEvents'] ?? []),
+            'developmentNews' => PublicPageCache::hydrateCollection(NewsPost::class, $raw['developmentNews'] ?? [], $hydratePost),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function cachedHomeStaticSections(int $version): array
+    {
         /** @var array<string, mixed> $raw */
         $raw = Cache::remember("home.static.v{$version}", now()->addMinutes(10), function (): array {
             $unitTotals = AdministrativeUnit::query()

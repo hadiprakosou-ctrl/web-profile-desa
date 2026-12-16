@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\BudgetController as AdminBudgetController;
+use App\Http\Controllers\Admin\ComplaintManagementController;
 use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DevelopmentWorkController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\Admin\DocumentController as AdminDocumentController;
 use App\Http\Controllers\Admin\EventController as AdminEventController;
 use App\Http\Controllers\Admin\GalleryController as AdminGalleryController;
 use App\Http\Controllers\Admin\ImportController;
+use App\Http\Controllers\Admin\LetterManagementController;
 use App\Http\Controllers\Admin\NewsCategoryController;
 use App\Http\Controllers\Admin\NewsController as AdminNewsController;
 use App\Http\Controllers\Admin\OfficialController;
@@ -26,12 +28,14 @@ use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\Admin\VideoController as AdminVideoController;
 use App\Http\Controllers\Public\AnnouncementController;
 use App\Http\Controllers\Public\BudgetTransparencyController;
+use App\Http\Controllers\Public\ComplaintController;
 use App\Http\Controllers\Public\ContactController;
 use App\Http\Controllers\Public\DevelopmentController;
 use App\Http\Controllers\Public\DocumentController;
 use App\Http\Controllers\Public\EventController;
 use App\Http\Controllers\Public\GalleryController;
 use App\Http\Controllers\Public\HomeController;
+use App\Http\Controllers\Public\LetterApplicationController;
 use App\Http\Controllers\Public\NewsController;
 use App\Http\Controllers\Public\PotentialController;
 use App\Http\Controllers\Public\ProfileController;
@@ -39,6 +43,7 @@ use App\Http\Controllers\Public\SearchController;
 use App\Http\Controllers\Public\SeoController;
 use App\Http\Controllers\Public\ServiceAndPpidController;
 use App\Http\Controllers\Public\StatisticsController;
+use App\Http\Middleware\RememberAdminListUrl;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('public.headers')->group(function (): void {
@@ -74,6 +79,28 @@ Route::middleware('public.headers')->group(function (): void {
     Route::get('/layanan-warga', [ServiceAndPpidController::class, 'guides'])->name('layanan.index');
     Route::get('/layanan-warga/{slug}', [ServiceAndPpidController::class, 'showGuide'])->name('layanan.show');
     Route::get('/ppid', [ServiceAndPpidController::class, 'ppid'])->name('ppid.index');
+
+    // Pelayanan Masyarakat: Pengajuan Surat Online (12 Jenis Surat Desa) - Tanpa Pelacakan Publik
+    Route::prefix('pelayanan')->name('pelayanan.surat.')->group(function (): void {
+        Route::get('/pengajuan-surat', [LetterApplicationController::class, 'index'])
+            ->name('index');
+        Route::get('/pengajuan-surat/{slug}', [LetterApplicationController::class, 'create'])
+            ->name('create');
+        Route::post('/pengajuan-surat/{slug}', [LetterApplicationController::class, 'store'])
+            ->middleware('throttle:letter-submit')
+            ->name('store');
+        Route::get('/verifikasi/{verificationCode}', [LetterApplicationController::class, 'verify'])
+            ->name('verify');
+    });
+
+    // Pelayanan Masyarakat: Pengaduan & Aspirasi Warga (Tanpa Pelacakan Publik)
+    Route::prefix('pelayanan/pengaduan')->name('pelayanan.pengaduan.')->group(function (): void {
+        Route::get('/', [ComplaintController::class, 'index'])
+            ->name('index');
+        Route::post('/', [ComplaintController::class, 'store'])
+            ->middleware('throttle:complaint-submit')
+            ->name('store');
+    });
 
     Route::get('/pencarian', [SearchController::class, 'index'])
         ->middleware('throttle:public-search')
@@ -123,7 +150,7 @@ Route::prefix('admin')->name('admin.')->middleware('admin.headers')->group(funct
             ->name('password.update');
     });
 
-    Route::middleware(['auth:admin', 'admin.active'])->group(function (): void {
+    Route::middleware(['auth:admin', 'admin.active', RememberAdminListUrl::class])->group(function (): void {
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
         Route::get('/', DashboardController::class)->name('dashboard');
 
@@ -170,6 +197,7 @@ Route::prefix('admin')->name('admin.')->middleware('admin.headers')->group(funct
             Route::post('/jabatan', [OfficialController::class, 'storePosition'])->name('positions.store');
             Route::post('/', [OfficialController::class, 'storeOfficial'])->name('store');
             Route::put('/{official}', [OfficialController::class, 'updateOfficial'])->name('update');
+            Route::delete('/{official}', [OfficialController::class, 'destroyOfficial'])->name('destroy');
         });
 
         // Wilayah & Batas Desa
@@ -512,6 +540,64 @@ Route::prefix('admin')->name('admin.')->middleware('admin.headers')->group(funct
             Route::get('/{document}/unduh', [AdminDocumentController::class, 'downloadInternal'])
                 ->middleware('permission:documents.view|documents.upload|documents.review|documents.publish')
                 ->name('unduh');
+        });
+
+        // Pelayanan Surat Online: Verifikasi, Penerbitan, Notifikasi WA, & Template 12 Surat
+        Route::prefix('surat')->name('surat.')->group(function (): void {
+            Route::get('/', [LetterManagementController::class, 'index'])
+                ->middleware('permission:letters.view|letters.verify|letters.approve')
+                ->name('index');
+            Route::get('/template', [LetterManagementController::class, 'templatesIndex'])
+                ->middleware('permission:letters.templates')
+                ->name('templates.index');
+            Route::get('/template/{letterType}/edit', [LetterManagementController::class, 'editTemplate'])
+                ->middleware('permission:letters.templates')
+                ->name('templates.edit');
+            Route::put('/template/{letterType}', [LetterManagementController::class, 'updateTemplate'])
+                ->middleware('permission:letters.templates')
+                ->name('templates.update');
+            Route::get('/{application}', [LetterManagementController::class, 'show'])
+                ->middleware('permission:letters.view|letters.verify|letters.approve')
+                ->name('show');
+            Route::get('/{application}/dokumen/{document}/lihat', [LetterManagementController::class, 'previewDocument'])
+                ->middleware('permission:letters.view|letters.verify|letters.approve')
+                ->name('dokumen.preview');
+            Route::get('/{application}/dokumen/{document}/unduh', [LetterManagementController::class, 'downloadDocument'])
+                ->middleware('permission:letters.view|letters.verify|letters.approve')
+                ->name('dokumen.download');
+            Route::post('/{application}/dokumen/{document}/verifikasi', [LetterManagementController::class, 'verifyDocument'])
+                ->middleware('permission:letters.verify|letters.approve')
+                ->name('dokumen.verify');
+            Route::post('/{application}/proses', [LetterManagementController::class, 'process'])
+                ->middleware('permission:letters.verify|letters.approve')
+                ->name('process');
+            Route::get('/{application}/cetak', [LetterManagementController::class, 'printLetter'])
+                ->middleware('permission:letters.view|letters.approve')
+                ->name('cetak');
+            Route::post('/{application}/kirim-wa', [LetterManagementController::class, 'notifyWhatsapp'])
+                ->middleware('permission:letters.verify|letters.approve')
+                ->name('notify-wa');
+        });
+
+        // Pengaduan & Aspirasi Masyarakat
+        Route::prefix('pengaduan')->name('pengaduan.')->group(function (): void {
+            Route::get('/', [ComplaintManagementController::class, 'index'])
+                ->middleware('permission:complaints.view|complaints.manage|complaints.publish')
+                ->name('index');
+            Route::get('/{complaint}', [ComplaintManagementController::class, 'show'])
+                ->middleware('permission:complaints.view|complaints.manage|complaints.publish')
+                ->name('show');
+            Route::put('/{complaint}', [ComplaintManagementController::class, 'update'])
+                ->middleware('permission:complaints.manage')
+                ->name('update');
+            Route::get('/{complaint}/lampiran/{kind}/lihat', [ComplaintManagementController::class, 'previewAttachment'])
+                ->whereIn('kind', ['lampiran', 'tindak-lanjut'])
+                ->middleware('permission:complaints.view|complaints.manage|complaints.publish')
+                ->name('dokumen.preview');
+            Route::get('/{complaint}/lampiran/{kind}', [ComplaintManagementController::class, 'downloadAttachment'])
+                ->whereIn('kind', ['lampiran', 'tindak-lanjut'])
+                ->middleware('permission:complaints.view|complaints.manage|complaints.publish')
+                ->name('dokumen.download');
         });
 
         // Administrasi Sistem: Pengguna Admin, Pengaturan Situs, & Audit Log

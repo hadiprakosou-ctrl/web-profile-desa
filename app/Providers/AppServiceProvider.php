@@ -31,10 +31,11 @@ use App\Support\PublicPageCache;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -78,30 +79,78 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(20)->by($request->ip());
         });
 
-        View::composer(['layouts.public', 'pages.home', 'pages.pembangunan.index', 'pages.pembangunan._tabs'], function ($view): void {
-            $profile = Schema::hasTable('village_profile')
-                ? VillageProfile::current()
-                : null;
-            $settings = Schema::hasTable('site_settings')
-                ? SiteSetting::allCached()
-                : [];
+        RateLimiter::for('letter-submit', function (Request $request): Limit {
+            return Limit::perMinutes(10, 10)->by($request->ip());
+        });
+
+        RateLimiter::for('letter-track', function (Request $request): Limit {
+            return Limit::perMinute(12)->by($request->ip());
+        });
+
+        RateLimiter::for('complaint-submit', function (Request $request): Limit {
+            return Limit::perMinutes(10, 6)->by($request->ip());
+        });
+
+        RateLimiter::for('complaint-track', function (Request $request): Limit {
+            return Limit::perMinute(15)->by($request->ip());
+        });
+
+        View::composer(['layouts.public', 'pages.*'], function ($view): void {
+            ['profile' => $profile, 'settings' => $settings] = $this->safeLoadPublicChrome();
 
             $view->with('villageProfile', $profile);
             $view->with('searchEnabled', (bool) ($settings['module_search_enabled'] ?? true));
             $view->with('developmentEnabled', (bool) ($settings['module_development_enabled'] ?? false));
             $view->with('apbdesEnabled', (bool) ($settings['module_apbdes_enabled'] ?? false));
             $view->with('serviceGuideEnabled', (bool) ($settings['module_service_guide_enabled'] ?? false));
+            $view->with('letterSubmissionEnabled', (bool) ($settings['module_letter_submission_enabled'] ?? true));
+            $view->with('complaintsEnabled', (bool) ($settings['module_complaints_enabled'] ?? true));
         });
 
-        View::composer('layouts.admin', function ($view): void {
-            $profile = Schema::hasTable('village_profile')
-                ? VillageProfile::current()
-                : null;
+        View::composer(['layouts.admin', 'layouts.guest-admin', 'admin.*'], function ($view): void {
+            ['profile' => $profile] = $this->safeLoadPublicChrome(loadSettings: false);
 
             $view->with('villageProfile', $profile);
+
+            if (! array_key_exists('adminUser', $view->getData())) {
+                $view->with('adminUser', Auth::guard('admin')->user());
+            }
         });
 
         $this->registerPublicCacheInvalidation();
+    }
+
+    /**
+     * @return array{profile: VillageProfile|null, settings: array<string, mixed>}
+     */
+    private function safeLoadPublicChrome(bool $loadSettings = true): array
+    {
+        $attrKey = $loadSettings ? '_memo_public_chrome_full' : '_memo_public_chrome_profile';
+
+        if (app()->bound('request') && request()->attributes->has($attrKey)) {
+            /** @var array{profile: VillageProfile|null, settings: array<string, mixed>} $memoized */
+            $memoized = request()->attributes->get($attrKey);
+
+            return $memoized;
+        }
+
+        try {
+            $result = [
+                'profile' => VillageProfile::current(),
+                'settings' => $loadSettings ? SiteSetting::allCached() : [],
+            ];
+        } catch (QueryException) {
+            $result = [
+                'profile' => null,
+                'settings' => [],
+            ];
+        }
+
+        if (app()->bound('request')) {
+            request()->attributes->set($attrKey, $result);
+        }
+
+        return $result;
     }
 
     private function registerPublicCacheInvalidation(): void

@@ -56,10 +56,14 @@ class GalleryAlbum extends Model
         return $this->belongsTo(AdminUser::class, 'created_by');
     }
 
+    public function displayCoverMedia(): ?MediaAsset
+    {
+        return $this->coverMedia ?? $this->items->first()?->mediaAsset;
+    }
+
     public function displayCoverUrl(): ?string
     {
-        return $this->coverMedia?->publicUrl()
-            ?? $this->items->first()?->mediaAsset?->publicUrl();
+        return $this->displayCoverMedia()?->publicUrl();
     }
 
     public static function generateUniqueSlug(string $title, ?int $ignoreId = null): string

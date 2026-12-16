@@ -24,8 +24,7 @@ class SearchController extends Controller
             abort(404);
         }
 
-        $q = mb_substr(trim((string) $request->query('q', '')), 0, 100);
-        $searchableText = trim(str_replace(['%', '_', '\\'], '', $q));
+        [$q, $searchableText] = $this->normalizeSearchQuery($request);
         $results = [
             'news' => collect(),
             'announcements' => collect(),
