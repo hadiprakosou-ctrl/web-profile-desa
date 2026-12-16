@@ -1,7 +1,20 @@
 @extends('layouts.public')
 
-@section('title', ($villageProfile?->official_name ?? 'Pemerintah Desa Satria Mekar').' | Portal Resmi')
-@section('meta_description', 'Website Resmi Pemerintah Desa Satria Mekar, Kecamatan Tambun Utara, Kabupaten Bekasi, Jawa Barat. Pusat informasi publik, profil desa, berita, pengumuman, dan agenda resmi desa.')
+@section('title', ($villageProfile?->official_name ?? 'Pemerintah Desa Satriamekar').' | Portal Resmi')
+@section('meta_description', 'Website Resmi Pemerintah Desa Satriamekar, Kecamatan Tambun Utara, Kabupaten Bekasi, Jawa Barat. Pusat informasi publik, profil desa, berita, pengumuman, dan agenda resmi desa.')
+
+@if($profile?->heroMedia?->publicUrl())
+    @push('styles')
+        <link rel="preload"
+              as="image"
+              href="{{ $profile->heroMedia->publicUrl() }}"
+              @if($preloadHeroSrcset = $profile->heroMedia->srcset([480, 640], 960))
+                  imagesrcset="{{ $preloadHeroSrcset }}"
+                  imagesizes="(max-width: 640px) 94vw, (max-width: 1024px) 90vw, 520px"
+              @endif
+              fetchpriority="high">
+    @endpush
+@endif
 
 @section('content')
 {{-- 1. Split Editorial Hero (#FFFFFF) --}}
@@ -14,6 +27,7 @@
                     <div class="aspect-[16/9] lg:aspect-[16/10] w-full overflow-hidden bg-brand-mist">
                         @if($profile?->heroMedia?->publicUrl())
                             <img src="{{ $profile->heroMedia->publicUrl() }}"
+                                 @if($heroSrcset = $profile->heroMedia->srcset([480, 640], 960)) srcset="{{ $heroSrcset }}" sizes="(max-width: 640px) 94vw, (max-width: 1024px) 90vw, 520px" @endif
                                  alt="{{ $profile->heroMedia->alt_text ?: 'Pemandangan '.$profile->village_name }}"
                                  width="960"
                                  height="536"
@@ -23,7 +37,7 @@
                         @else
                             <div class="flex h-full w-full flex-col items-center justify-center p-6 text-center text-brand-forest">
                                 <x-ui.icon name="landmark" class="w-10 h-10 mb-2 opacity-60" />
-                                <p class="font-heading text-sm font-semibold">{{ $profile?->official_name ?? 'Pemerintah Desa Satria Mekar' }}</p>
+                                <p class="font-heading text-sm font-semibold">{{ $profile?->official_name ?? 'Pemerintah Desa Satriamekar' }}</p>
                                 <p class="mt-1 text-xs text-ink-muted">Foto resmi lanskap desa belum diunggah</p>
                             </div>
                         @endif
@@ -44,11 +58,11 @@
                 </div>
 
                 <h1 class="mt-4 font-heading text-[28px] lg:text-[40px] font-bold leading-[1.2] tracking-[-0.02em] text-ink">
-                    Selamat Datang di {{ $profile?->village_name ?? 'Desa Satria Mekar' }}
+                    Selamat Datang di {{ $profile?->village_name ?? 'Desa Satriamekar' }}
                 </h1>
 
                 <p class="mt-4 max-w-[58ch] text-base lg:text-[17px] leading-relaxed text-ink-muted">
-                    Media informasi resmi {{ $profile?->official_name ?? 'Pemerintah Desa Satria Mekar' }}, Kecamatan {{ $profile?->subdistrict_name ?? 'Tambun Utara' }}, {{ $profile?->regency_name ?? 'Kabupaten Bekasi' }}. Menyajikan profil desa, kabar pembangunan, pengumuman resmi, dan data publik secara transparan.
+                    Media informasi resmi {{ $profile?->official_name ?? 'Pemerintah Desa Satriamekar' }}, Kecamatan {{ $profile?->subdistrict_name ?? 'Tambun Utara' }}, {{ $profile?->regency_name ?? 'Kabupaten Bekasi' }}. Menyajikan profil desa, kabar pembangunan, pengumuman resmi, dan data publik secara transparan.
                 </p>
 
                 <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -124,6 +138,7 @@
                         <div class="aspect-[3/4] w-full">
                             @if($greeting->photoMedia?->publicUrl())
                                 <img src="{{ $greeting->photoMedia->publicUrl() }}"
+                                     @if($greetingSrcset = $greeting->photoMedia->srcset([320, 480], 480)) srcset="{{ $greetingSrcset }}" sizes="(max-width: 1024px) 280px, 390px" @endif
                                      alt="{{ $greeting->photoMedia->alt_text ?: 'Potret '.$greeting->speaker_name }}"
                                      width="480"
                                      height="640"
@@ -207,6 +222,7 @@
                            class="block aspect-[16/9] w-full overflow-hidden bg-brand-mist">
                             @if($featuredNews->thumbnailMedia?->publicUrl())
                                 <img src="{{ $featuredNews->thumbnailMedia->publicUrl() }}"
+                                     @if($featuredNewsSrcset = $featuredNews->thumbnailMedia->srcset([320, 480, 640], 720)) srcset="{{ $featuredNewsSrcset }}" sizes="(max-width: 640px) 94vw, (max-width: 1024px) 90vw, 680px" @endif
                                      alt="{{ $featuredNews->thumbnailMedia->alt_text ?: $featuredNews->title }}"
                                      width="720"
                                      height="405"
@@ -255,7 +271,14 @@
                                    aria-label="Baca berita {{ $post->title }}"
                                    class="h-[72px] w-[96px] shrink-0 overflow-hidden rounded border border-line bg-brand-mist">
                                     @if($post->thumbnailMedia?->publicUrl())
-                                        <img src="{{ $post->thumbnailMedia->publicUrl() }}" alt="{{ $post->title }}" width="192" height="144" class="h-full w-full object-cover" loading="lazy" decoding="async">
+                                        <img src="{{ $post->thumbnailMedia->publicUrl() }}"
+                                             @if($recentNewsSrcset = $post->thumbnailMedia->srcset([240, 320], 720)) srcset="{{ $recentNewsSrcset }}" sizes="(max-width: 640px) 160px, 96px" @endif
+                                             alt="{{ $post->title }}"
+                                             width="192"
+                                             height="144"
+                                             class="h-full w-full object-cover"
+                                             loading="lazy"
+                                             decoding="async">
                                     @else
                                         <div class="flex h-full w-full items-center justify-center text-brand-forest">
                                             <x-ui.icon name="newspaper" class="w-5 h-5 opacity-60" />
@@ -291,7 +314,7 @@
                     <x-ui.empty-state
                         icon="newspaper"
                         title="Belum Ada Berita Terbit"
-                        description="Kabar dan dokumentasi kegiatan Pemerintah Desa Satria Mekar akan tampil di sini setelah diterbitkan."
+                        description="Kabar dan dokumentasi kegiatan Pemerintah Desa Satriamekar akan tampil di sini setelah diterbitkan."
                     />
                 </div>
             @endif
@@ -415,7 +438,14 @@
                                    aria-label="Lihat detail produk {{ $product->product_name }}"
                                    class="block aspect-[4/3] w-full bg-brand-mist overflow-hidden">
                                     @if($product->mediaAsset?->publicUrl())
-                                        <img src="{{ $product->mediaAsset->publicUrl() }}" alt="{{ $product->product_name }}" width="640" height="480" class="h-full w-full object-cover" loading="lazy" decoding="async">
+                                        <img src="{{ $product->mediaAsset->publicUrl() }}"
+                                             @if($productSrcset = $product->mediaAsset->srcset([240, 320, 480], 720)) srcset="{{ $productSrcset }}" sizes="(max-width: 768px) 92vw, 380px" @endif
+                                             alt="{{ $product->product_name }}"
+                                             width="640"
+                                             height="480"
+                                             class="h-full w-full object-cover"
+                                             loading="lazy"
+                                             decoding="async">
                                     @else
                                         <div class="flex h-full w-full items-center justify-center text-brand-forest"><x-ui.icon name="store" class="w-8 h-8 opacity-60" /></div>
                                     @endif
@@ -445,7 +475,14 @@
                             <article class="flex flex-col overflow-hidden rounded-lg border border-line bg-white">
                                 <div class="aspect-[4/3] w-full bg-brand-mist overflow-hidden">
                                     @if($potential->coverMedia?->publicUrl())
-                                        <img src="{{ $potential->coverMedia->publicUrl() }}" alt="{{ $potential->title }}" width="640" height="480" class="h-full w-full object-cover" loading="lazy" decoding="async">
+                                        <img src="{{ $potential->coverMedia->publicUrl() }}"
+                                             @if($potentialSrcset = $potential->coverMedia->srcset([240, 320, 480], 720)) srcset="{{ $potentialSrcset }}" sizes="(max-width: 768px) 92vw, 380px" @endif
+                                             alt="{{ $potential->title }}"
+                                             width="640"
+                                             height="480"
+                                             class="h-full w-full object-cover"
+                                             loading="lazy"
+                                             decoding="async">
                                     @else
                                         <div class="flex h-full w-full items-center justify-center text-brand-forest"><x-ui.icon name="compass" class="w-8 h-8 opacity-60" /></div>
                                     @endif
@@ -636,8 +673,15 @@
                    aria-label="Buka album galeri {{ $primaryAlbum->title }}"
                    class="lg:col-span-6 group overflow-hidden rounded-lg border border-line bg-white flex flex-col">
                     <div class="aspect-[16/10] lg:flex-1 w-full overflow-hidden bg-brand-mist">
-                        @if($primaryAlbum->displayCoverUrl())
-                            <img src="{{ $primaryAlbum->displayCoverUrl() }}" alt="{{ $primaryAlbum->title }}" width="720" height="450" class="h-full w-full object-cover" loading="lazy" decoding="async">
+                        @if(($primaryCover = $primaryAlbum->displayCoverMedia()) && $primaryCover->publicUrl())
+                            <img src="{{ $primaryCover->publicUrl() }}"
+                                 @if($primaryAlbumSrcset = $primaryCover->srcset([320, 480, 640], 720)) srcset="{{ $primaryAlbumSrcset }}" sizes="(max-width: 1024px) 94vw, 580px" @endif
+                                 alt="{{ $primaryAlbum->title }}"
+                                 width="720"
+                                 height="450"
+                                 class="h-full w-full object-cover"
+                                 loading="lazy"
+                                 decoding="async">
                         @else
                             <div class="flex h-full min-h-[220px] w-full items-center justify-center text-brand-forest"><x-ui.icon name="image" class="w-10 h-10 opacity-60" /></div>
                         @endif
@@ -656,8 +700,15 @@
                            aria-label="Buka album galeri {{ $album->title }}"
                            class="group overflow-hidden rounded-lg border border-line bg-white flex flex-col">
                             <div class="aspect-[4/3] w-full overflow-hidden bg-brand-mist">
-                                @if($album->displayCoverUrl())
-                                    <img src="{{ $album->displayCoverUrl() }}" alt="{{ $album->title }}" width="480" height="360" class="h-full w-full object-cover" loading="lazy" decoding="async">
+                                @if(($albumCover = $album->displayCoverMedia()) && $albumCover->publicUrl())
+                                    <img src="{{ $albumCover->publicUrl() }}"
+                                         @if($albumSrcset = $albumCover->srcset([240, 320, 480], 720)) srcset="{{ $albumSrcset }}" sizes="(max-width: 640px) 45vw, 290px" @endif
+                                         alt="{{ $album->title }}"
+                                         width="480"
+                                         height="360"
+                                         class="h-full w-full object-cover"
+                                         loading="lazy"
+                                         decoding="async">
                                 @else
                                     <div class="flex h-full w-full items-center justify-center text-brand-forest"><x-ui.icon name="image" class="w-7 h-7 opacity-60" /></div>
                                 @endif
@@ -754,7 +805,7 @@
                             id="home-village-map"
                             :latitude="$profile->latitude"
                             :longitude="$profile->longitude"
-                            :popup-title="$profile->official_name ?? 'Kantor Desa Satria Mekar'"
+                            :popup-title="$profile->official_name ?? 'Kantor Desa Satriamekar'"
                             height-class="h-[260px] lg:h-[340px]"
                             :defer-until-click="true"
                         />

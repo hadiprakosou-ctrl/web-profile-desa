@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
 @section('title', $product->product_name.' | Produk Lokal '.$business->business_name)
-@section('meta_description', $product->description ?: 'Informasi produk lokal '.$product->product_name.' dari '.$business->business_name.', Desa Satria Mekar.')
+@section('meta_description', $product->description ?: 'Informasi produk lokal '.$product->product_name.' dari '.$business->business_name.', Desa Satriamekar.')
 
 @section('content')
 <div class="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-10">
@@ -75,7 +75,7 @@
                 </div>
                 <div>
                     <dt class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Wilayah Usaha</dt>
-                    <dd class="mt-1 font-medium text-ink">{{ $business->administrativeUnit?->unit_name ?? 'Desa Satria Mekar' }}</dd>
+                    <dd class="mt-1 font-medium text-ink">{{ $business->administrativeUnit?->unit_name ?? 'Desa Satriamekar' }}</dd>
                 </div>
             </dl>
 

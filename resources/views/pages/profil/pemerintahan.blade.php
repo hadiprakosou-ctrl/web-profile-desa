@@ -1,9 +1,9 @@
 @extends('pages.profil.layout', [
     'pageTitle' => 'Pemerintahan & Perangkat Desa',
-    'pageSubtitle' => 'Susunan kepemimpinan, perangkat desa, serta struktur organisasi tata kerja Pemerintah Desa Satria Mekar.',
+    'pageSubtitle' => 'Susunan kepemimpinan, perangkat desa, serta struktur organisasi tata kerja Pemerintah Desa Satriamekar.',
 ])
 
-@section('title', 'Pemerintahan & Perangkat Desa | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satria Mekar'))
+@section('title', 'Pemerintahan & Perangkat Desa | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satriamekar'))
 
 @section('profil_content')
 <div class="space-y-10">
@@ -24,7 +24,7 @@
                 <div class="min-w-0 flex-1 text-center sm:text-left">
                     <x-ui.badge tone="mist">KEPALA DESA</x-ui.badge>
                     <h2 class="mt-2.5 font-heading text-xl sm:text-2xl font-bold text-ink">{{ $headOfficial->name }}</h2>
-                    <p class="mt-1 text-sm font-medium text-brand-green">{{ $headOfficial->position?->position_name ?? 'Kepala Desa Satria Mekar' }}</p>
+                    <p class="mt-1 text-sm font-medium text-brand-green">{{ $headOfficial->position?->position_name ?? 'Kepala Desa Satriamekar' }}</p>
                     @if($headOfficial->term_start || $headOfficial->term_end)
                         <p class="mt-1 text-xs text-ink-muted tabular-nums">
                             Masa Jabatan: {{ $headOfficial->term_start?->format('Y') ?? 'Belum tersedia' }} s.d. {{ $headOfficial->term_end?->format('Y') ?? 'Sekarang' }}

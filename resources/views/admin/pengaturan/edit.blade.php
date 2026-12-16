@@ -62,6 +62,22 @@
                 <span class="block text-xs text-ink-muted">Menampilkan panduan syarat mengurus surat warga (<code>/layanan-warga</code>) dan Daftar Informasi Publik PPID (<code>/ppid</code>).</span>
             </span>
         </label>
+
+        <label class="flex items-start gap-2.5 text-sm text-ink cursor-pointer">
+            <input type="checkbox" name="module_letter_submission_enabled" value="1" {{ old('module_letter_submission_enabled', $settings['module_letter_submission_enabled']) ? 'checked' : '' }} class="mt-0.5 h-4 w-4 rounded border-line-strong text-brand-green">
+            <span>
+                <strong>Aktifkan Layanan Pengajuan Surat Online (12 Jenis Surat)</strong>
+                <span class="block text-xs text-ink-muted">Menampilkan menu <strong>Pelayanan Masyarakat &rarr; Pengajuan Surat Online</strong> (<code>/pelayanan/pengajuan-surat</code>) tanpa pelacakan publik.</span>
+            </span>
+        </label>
+
+        <label class="flex items-start gap-2.5 text-sm text-ink cursor-pointer">
+            <input type="checkbox" name="module_complaints_enabled" value="1" {{ old('module_complaints_enabled', $settings['module_complaints_enabled']) ? 'checked' : '' }} class="mt-0.5 h-4 w-4 rounded border-line-strong text-brand-green">
+            <span>
+                <strong>Aktifkan Layanan Pengaduan &amp; Aspirasi Masyarakat</strong>
+                <span class="block text-xs text-ink-muted">Menampilkan halaman publik <code>/pelayanan/pengaduan</code> untuk penyampaian aduan warga dan ringkasan tindak lanjut teranonim.</span>
+            </span>
+        </label>
     </div>
 
     <x-forms.input name="footer_copyright_year" label="Tahun Hak Cipta Footer" type="number" :value="$settings['footer_copyright_year']" required />

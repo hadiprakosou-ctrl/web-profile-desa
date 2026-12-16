@@ -6,6 +6,7 @@
        class="block aspect-[4/3] w-full overflow-hidden bg-brand-mist">
         @if($business->coverMedia?->publicUrl())
             <img src="{{ $business->coverMedia->publicUrl() }}"
+                 @if($businessSrcset = $business->coverMedia->srcset([240, 320, 480], 720)) srcset="{{ $businessSrcset }}" sizes="(max-width: 640px) 160px, (max-width: 1024px) 320px, 380px" @endif
                  alt="{{ $business->coverMedia->alt_text ?: $business->business_name }}"
                  width="640"
                  height="480"

@@ -1,9 +1,9 @@
 @extends('pages.profil.layout', [
     'pageTitle' => 'Sejarah Desa',
-    'pageSubtitle' => 'Catatan sejarah berdirinya Desa Satria Mekar beserta tonggak perjalanan pemerintahan desa.',
+    'pageSubtitle' => 'Catatan sejarah berdirinya Desa Satriamekar beserta tonggak perjalanan pemerintahan desa.',
 ])
 
-@section('title', 'Sejarah Desa | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satria Mekar'))
+@section('title', 'Sejarah Desa | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satriamekar'))
 
 @section('profil_content')
 @if($history)
@@ -61,7 +61,7 @@
     <x-ui.empty-state
         icon="book-open"
         title="Narasi Sejarah Desa Belum Tersedia"
-        description="Dokumen sejarah dan kronologi perkembangan Desa Satria Mekar belum dipublikasikan."
+        description="Dokumen sejarah dan kronologi perkembangan Desa Satriamekar belum dipublikasikan."
     />
 @endif
 @endsection

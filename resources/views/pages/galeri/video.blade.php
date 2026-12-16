@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', 'Video Desa | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satria Mekar'))
+@section('title', 'Video Desa | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satriamekar'))
 
 @section('content')
 <div class="bg-surface-alt border-b border-line py-6 sm:py-8">
@@ -25,16 +25,7 @@
 <div class="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-10">
     @if($featuredVideo)
         <section class="rounded-lg border border-line bg-white overflow-hidden lg:grid lg:grid-cols-12">
-            <div class="lg:col-span-7 aspect-video w-full bg-ink">
-                <iframe
-                    src="{{ $featuredVideo->embedUrl() }}"
-                    title="{{ $featuredVideo->title }}"
-                    class="h-full w-full border-0"
-                    loading="lazy"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowfullscreen
-                ></iframe>
-            </div>
+            <x-ui.video-player :video="$featuredVideo" :priority="true" class="lg:col-span-7" />
             <div class="lg:col-span-5 p-6 flex flex-col">
                 <div class="flex items-center gap-2">
                     <x-ui.badge tone="paddy">Video Unggulan</x-ui.badge>
@@ -59,20 +50,7 @@
             <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                 @foreach($videos as $video)
                     <article class="flex flex-col overflow-hidden rounded-lg border border-line bg-white">
-                        <div class="relative aspect-video w-full bg-ink">
-                            <iframe
-                                src="{{ $video->embedUrl() }}"
-                                title="{{ $video->title }}"
-                                class="h-full w-full border-0"
-                                loading="lazy"
-                                allowfullscreen
-                            ></iframe>
-                            @if($video->formattedDuration())
-                                <span class="pointer-events-none absolute bottom-2 right-2 rounded bg-[#081D2E]/90 px-2 py-0.5 text-[11px] font-semibold text-white tabular-nums">
-                                    {{ $video->formattedDuration() }}
-                                </span>
-                            @endif
-                        </div>
+                        <x-ui.video-player :video="$video" :show-duration="true" />
                         <div class="p-4">
                             <h3 class="font-heading text-base font-bold text-ink">{{ $video->title }}</h3>
                             @if($video->description)

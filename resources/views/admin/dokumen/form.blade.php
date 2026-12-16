@@ -1,6 +1,9 @@
 @extends('layouts.admin')
 
 @section('page_title', $document->exists ? 'Edit Dokumen: '.$document->title : 'Unggah Dokumen Publik Baru')
+@section('back_url', route('admin.dokumen.index'))
+@section('back_label', 'Daftar Dokumen')
+@section('back_short_label', 'Dokumen')
 
 @section('content')
 <form action="{{ $document->exists ? route('admin.dokumen.update', $document) : route('admin.dokumen.store') }}" method="POST" enctype="multipart/form-data" class="rounded-lg border border-line bg-white p-6 space-y-5">

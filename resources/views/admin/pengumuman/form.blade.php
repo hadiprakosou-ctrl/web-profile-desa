@@ -1,6 +1,9 @@
 @extends('layouts.admin')
 
 @section('page_title', $announcement->exists ? 'Edit Pengumuman' : 'Buat Pengumuman Baru')
+@section('back_url', route('admin.pengumuman.index'))
+@section('back_label', 'Daftar Pengumuman')
+@section('back_short_label', 'Pengumuman')
 
 @section('content')
 <form action="{{ $announcement->exists ? route('admin.pengumuman.update', $announcement) : route('admin.pengumuman.store') }}" method="POST" enctype="multipart/form-data" class="rounded-lg border border-line bg-white p-6 space-y-5">

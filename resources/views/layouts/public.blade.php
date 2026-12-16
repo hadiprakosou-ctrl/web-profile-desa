@@ -6,10 +6,10 @@
     @if($villageProfile?->logoMedia?->publicUrl())
         <link rel="icon" href="{{ $villageProfile->logoMedia->publicUrl() }}">
     @endif
-    <title>@yield('title', ($villageProfile?->official_name ?? 'Pemerintah Desa Satria Mekar').' | Portal Resmi')</title>
-    <meta name="description" content="@yield('meta_description', 'Portal Resmi Pemerintah Desa Satria Mekar, Kecamatan Tambun Utara, Kabupaten Bekasi, Jawa Barat.')">
-    <meta property="og:title" content="@yield('og_title', View::getSection('title', $villageProfile?->official_name ?? 'Pemerintah Desa Satria Mekar'))">
-    <meta property="og:description" content="@yield('meta_description', 'Portal Resmi Pemerintah Desa Satria Mekar, Kecamatan Tambun Utara, Kabupaten Bekasi, Jawa Barat.')">
+    <title>@yield('title', ($villageProfile?->official_name ?? 'Pemerintah Desa Satriamekar').' | Portal Resmi')</title>
+    <meta name="description" content="@yield('meta_description', 'Portal Resmi Pemerintah Desa Satriamekar, Kecamatan Tambun Utara, Kabupaten Bekasi, Jawa Barat.')">
+    <meta property="og:title" content="@yield('og_title', View::getSection('title', $villageProfile?->official_name ?? 'Pemerintah Desa Satriamekar'))">
+    <meta property="og:description" content="@yield('meta_description', 'Portal Resmi Pemerintah Desa Satriamekar, Kecamatan Tambun Utara, Kabupaten Bekasi, Jawa Barat.')">
     <meta property="og:type" content="@yield('og_type', 'website')">
     @if(trim($__env->yieldContent('noindex')) !== 'true')
         <link rel="canonical" href="@yield('canonical', url()->current())">
@@ -38,8 +38,8 @@
     <div class="bg-brand-forest text-brand-mist text-xs">
         <div class="mx-auto flex min-h-[36px] max-w-[1240px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 py-1.5">
             <p class="truncate font-medium">
-                <span class="md:hidden">Situs Resmi {{ $villageProfile?->village_name ?? 'Desa Satria Mekar' }}</span>
-                <span class="hidden md:inline">Situs Resmi Pemerintah {{ $villageProfile?->village_name ?? 'Desa Satria Mekar' }} | {{ $villageProfile?->regency_name ?? 'Kabupaten Bekasi' }}</span>
+                <span class="md:hidden">Situs Resmi {{ $villageProfile?->village_name ?? 'Desa Satriamekar' }}</span>
+                <span class="hidden md:inline">Situs Resmi Pemerintah {{ $villageProfile?->village_name ?? 'Desa Satriamekar' }} | {{ $villageProfile?->regency_name ?? 'Kabupaten Bekasi' }}</span>
             </p>
             <div class="hidden md:flex items-center shrink-0">
                 <x-ui.office-hours-status :hours="$villageProfile?->operational_hours_json" mode="topbar" />
@@ -56,7 +56,13 @@
             <a href="{{ route('home') }}" class="flex items-center gap-3.5 group">
                 <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-line bg-brand-mist overflow-hidden">
                     @if($villageProfile?->logoMedia?->publicUrl())
-                        <img src="{{ $villageProfile->logoMedia->publicUrl() }}" alt="Logo {{ $villageProfile->official_name }}" width="44" height="44" decoding="async" class="h-full w-full object-contain p-1">
+                        <img src="{{ $villageProfile->logoMedia->publicUrl() }}"
+                             @if($logoSrcset = $villageProfile->logoMedia->srcset([96], 100)) srcset="{{ $logoSrcset }}" sizes="44px" @endif
+                             alt="Logo {{ $villageProfile->official_name }}"
+                             width="44"
+                             height="44"
+                             decoding="async"
+                             class="h-full w-full object-contain p-1">
                     @else
                         <x-ui.icon name="landmark" class="w-6 h-6 text-brand-forest" />
                     @endif
@@ -66,7 +72,7 @@
                         PEMERINTAH {{ strtoupper($villageProfile?->regency_name ?? 'KABUPATEN BEKASI') }}
                     </p>
                     <p class="font-heading text-[17px] font-bold leading-tight text-ink group-hover:text-brand-forest">
-                        {{ $villageProfile?->official_name ?? 'Pemerintah Desa Satria Mekar' }}
+                        {{ $villageProfile?->official_name ?? 'Pemerintah Desa Satriamekar' }}
                     </p>
                     <p class="text-xs text-ink-muted">
                         Kecamatan {{ $villageProfile?->subdistrict_name ?? 'Tambun Utara' }}
@@ -159,6 +165,32 @@
                     </div>
                 </li>
 
+                {{-- Dropdown: Pelayanan Masyarakat --}}
+                @if(($letterSubmissionEnabled ?? true) || ($complaintsEnabled ?? true) || ($serviceGuideEnabled ?? false))
+                <li class="relative" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false" @keydown.escape.window="open = false">
+                    <button type="button"
+                            @click="open = !open"
+                            :aria-expanded="open"
+                            class="relative inline-flex h-[52px] items-center gap-1 px-3 whitespace-nowrap transition-colors duration-150 {{ request()->routeIs('pelayanan.*', 'layanan.*', 'ppid.*') ? 'font-semibold text-brand-forest after:absolute after:inset-x-3 after:bottom-0 after:h-[2px] after:bg-brand-green' : 'hover:text-brand-forest' }}">
+                        <span>Pelayanan Masyarakat</span>
+                        <x-ui.icon name="chevron-down" class="w-3.5 h-3.5 text-ink-muted" />
+                    </button>
+                    <div x-show="open" x-cloak
+                         class="absolute left-0 top-full w-[250px] rounded-md border border-line bg-white py-1.5 shadow-popover z-40">
+                        @if($letterSubmissionEnabled ?? true)
+                            <a href="{{ route('pelayanan.surat.index') }}" class="block px-3.5 py-2.5 text-sm hover:bg-surface-alt hover:text-brand-forest {{ request()->routeIs('pelayanan.surat.*') ? 'bg-brand-mist font-semibold text-brand-forest' : 'text-ink' }}">Pengajuan Surat Online</a>
+                        @endif
+                        @if($complaintsEnabled ?? true)
+                            <a href="{{ route('pelayanan.pengaduan.index') }}" class="block px-3.5 py-2.5 text-sm hover:bg-surface-alt hover:text-brand-forest {{ request()->routeIs('pelayanan.pengaduan.*') ? 'bg-brand-mist font-semibold text-brand-forest' : 'text-ink' }}">Pengaduan Masyarakat</a>
+                        @endif
+                        @if($serviceGuideEnabled ?? false)
+                            <a href="{{ route('layanan.index') }}" class="block px-3.5 py-2.5 text-sm hover:bg-surface-alt hover:text-brand-forest {{ request()->routeIs('layanan.*') ? 'bg-brand-mist font-semibold text-brand-forest' : 'text-ink' }}">Panduan Layanan Surat</a>
+                            <a href="{{ route('ppid.index') }}" class="block px-3.5 py-2.5 text-sm hover:bg-surface-alt hover:text-brand-forest {{ request()->routeIs('ppid.*') ? 'bg-brand-mist font-semibold text-brand-forest' : 'text-ink' }}">Portal PPID Desa</a>
+                        @endif
+                    </div>
+                </li>
+                @endif
+
                 <li>
                     <a href="{{ route('statistik.index') }}"
                        class="relative inline-flex h-[52px] items-center px-3 whitespace-nowrap transition-colors duration-150 {{ request()->routeIs('statistik.*') ? 'font-semibold text-brand-forest after:absolute after:inset-x-3 after:bottom-0 after:h-[2px] after:bg-brand-green' : 'hover:text-brand-forest' }}">
@@ -228,7 +260,7 @@
                 </div>
                 <div class="min-w-0">
                     <p class="font-heading text-[15px] font-bold leading-tight text-ink truncate">
-                        {{ $villageProfile?->village_name ?? 'Desa Satria Mekar' }}
+                        {{ $villageProfile?->village_name ?? 'Desa Satriamekar' }}
                     </p>
                     <p class="text-[11px] text-ink-muted truncate">
                         Kec. {{ $villageProfile?->subdistrict_name ?? 'Tambun Utara' }}
@@ -365,6 +397,30 @@
                         </div>
                     </div>
 
+                    @if(($letterSubmissionEnabled ?? true) || ($complaintsEnabled ?? true) || ($serviceGuideEnabled ?? false))
+                    <div x-data="{ open: {{ request()->routeIs('pelayanan.*', 'layanan.*', 'ppid.*') ? 'true' : 'false' }} }">
+                        <button type="button" @click="open = !open" :aria-expanded="open" class="flex min-h-[48px] w-full items-center justify-between py-2 {{ request()->routeIs('pelayanan.*', 'layanan.*', 'ppid.*') ? 'font-semibold text-brand-forest' : 'font-medium text-ink hover:text-brand-forest' }}">
+                            <span class="flex items-center gap-2.5">
+                                <x-ui.icon name="file-edit" class="w-4 h-4 shrink-0 {{ request()->routeIs('pelayanan.*', 'layanan.*', 'ppid.*') ? 'text-brand-forest' : 'text-ink-muted' }}" />
+                                <span>Pelayanan Masyarakat</span>
+                            </span>
+                            <x-ui.icon name="chevron-down" class="w-4 h-4 text-ink-muted transition-transform duration-150" x-bind:class="open ? 'rotate-180' : ''" />
+                        </button>
+                        <div x-show="open" x-cloak class="pb-2.5 pl-6.5 space-y-0.5 text-sm">
+                            @if($letterSubmissionEnabled ?? true)
+                                <a href="{{ route('pelayanan.surat.index') }}" class="flex min-h-[42px] items-center rounded px-2 {{ request()->routeIs('pelayanan.surat.*') ? 'bg-brand-mist font-semibold text-brand-forest' : 'text-ink-muted hover:text-brand-forest' }}">Pengajuan Surat Online</a>
+                            @endif
+                            @if($complaintsEnabled ?? true)
+                                <a href="{{ route('pelayanan.pengaduan.index') }}" class="flex min-h-[42px] items-center rounded px-2 {{ request()->routeIs('pelayanan.pengaduan.*') ? 'bg-brand-mist font-semibold text-brand-forest' : 'text-ink-muted hover:text-brand-forest' }}">Pengaduan Masyarakat</a>
+                            @endif
+                            @if($serviceGuideEnabled ?? false)
+                                <a href="{{ route('layanan.index') }}" class="flex min-h-[42px] items-center rounded px-2 {{ request()->routeIs('layanan.*') ? 'bg-brand-mist font-semibold text-brand-forest' : 'text-ink-muted hover:text-brand-forest' }}">Panduan Layanan Surat</a>
+                                <a href="{{ route('ppid.index') }}" class="flex min-h-[42px] items-center rounded px-2 {{ request()->routeIs('ppid.*') ? 'bg-brand-mist font-semibold text-brand-forest' : 'text-ink-muted hover:text-brand-forest' }}">Portal PPID Desa</a>
+                            @endif
+                        </div>
+                    </div>
+                    @endif
+
                     <a href="{{ route('statistik.index') }}"
                        @click="mobileDrawerOpen = false"
                        class="flex min-h-[48px] items-center justify-between py-2 {{ request()->routeIs('statistik.*') ? 'font-semibold text-brand-forest' : 'font-medium text-ink hover:text-brand-forest' }}">
@@ -456,7 +512,7 @@
                         </div>
                         <div>
                             <p class="font-heading text-base font-bold text-white">
-                                {{ $villageProfile?->official_name ?? 'Pemerintah Desa Satria Mekar' }}
+                                {{ $villageProfile?->official_name ?? 'Pemerintah Desa Satriamekar' }}
                             </p>
                             <p class="text-xs text-[#C8E0F0]">
                                 Kec. {{ $villageProfile?->subdistrict_name ?? 'Tambun Utara' }}, {{ $villageProfile?->regency_name ?? 'Kabupaten Bekasi' }}
@@ -488,6 +544,12 @@
                         @endif
                         <li><a href="{{ route('informasi.berita.index') }}" class="hover:text-white hover:underline">Berita Desa</a></li>
                         <li><a href="{{ route('informasi.pengumuman.index') }}" class="hover:text-white hover:underline">Pengumuman Resmi</a></li>
+                        @if($letterSubmissionEnabled ?? true)
+                            <li><a href="{{ route('pelayanan.surat.index') }}" class="hover:text-white hover:underline">Pengajuan Surat Online</a></li>
+                        @endif
+                        @if($complaintsEnabled ?? true)
+                            <li><a href="{{ route('pelayanan.pengaduan.index') }}" class="hover:text-white hover:underline">Pengaduan Masyarakat</a></li>
+                        @endif
                         @if($serviceGuideEnabled ?? false)
                             <li><a href="{{ route('layanan.index') }}" class="hover:text-white hover:underline">Panduan Layanan Surat</a></li>
                             <li><a href="{{ route('ppid.index') }}" class="hover:text-white hover:underline">Portal PPID Desa</a></li>
@@ -537,7 +599,7 @@
             </div>
 
             <div class="mt-10 flex flex-col gap-3 border-t border-white/15 pt-6 text-xs text-[#C8E0F0] sm:flex-row sm:items-center sm:justify-between">
-                <p>&copy; {{ \App\Models\SiteSetting::getValue('footer_copyright_year', 2026) }} {{ $villageProfile?->official_name ?? 'Pemerintah Desa Satria Mekar' }}. Hak cipta dilindungi.</p>
+                <p>&copy; {{ \App\Models\SiteSetting::getValue('footer_copyright_year', 2026) }} {{ $villageProfile?->official_name ?? 'Pemerintah Desa Satriamekar' }}. Hak cipta dilindungi.</p>
                 <div class="flex items-center gap-4">
                     <a href="{{ route('kebijakan-privasi') }}" class="hover:text-white hover:underline">Kebijakan Privasi</a>
                     <span aria-hidden="true">&bull;</span>

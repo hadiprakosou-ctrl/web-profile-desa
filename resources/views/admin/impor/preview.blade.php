@@ -1,6 +1,9 @@
 @extends('layouts.admin')
 
 @section('page_title', "Preview & Commit Impor | Batch #{$batch->id}")
+@section('back_url', route('admin.impor.index'))
+@section('back_label', 'Riwayat Impor')
+@section('back_short_label', 'Impor')
 
 @section('content')
 <div class="rounded-lg border border-line bg-white p-4">

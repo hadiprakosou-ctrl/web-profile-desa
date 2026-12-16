@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
-@section('title', 'Monitoring & Realisasi Pembangunan Desa | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satria Mekar'))
-@section('meta_description', 'Pantau progres fisik, realisasi anggaran, lokasi pelaksanaan, dan dokumentasi lapangan kegiatan pembangunan Desa Satria Mekar.')
+@section('title', 'Monitoring & Realisasi Pembangunan Desa | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satriamekar'))
+@section('meta_description', 'Pantau progres fisik, realisasi anggaran, lokasi pelaksanaan, dan dokumentasi lapangan kegiatan pembangunan Desa Satriamekar.')
 
 @section('content')
 <div class="bg-surface-alt border-b border-line pt-6 sm:pt-8">
@@ -16,7 +16,7 @@
                 <p class="text-xs font-semibold uppercase tracking-[0.08em] text-brand-green">Monitoring Pelaksanaan</p>
                 <h1 class="mt-1 font-heading text-2xl sm:text-[32px] font-bold text-ink">Realisasi Pembangunan Desa</h1>
                 <p class="mt-2 max-w-[65ch] text-[15px] text-ink-muted">
-                    Transparansi progres fisik pekerjaan lapangan, lokasi dusun, pelaksana kegiatan (TPK), serta serapan anggaran pembangunan {{ $villageProfile?->village_name ?? 'Desa Satria Mekar' }}.
+                    Transparansi progres fisik pekerjaan lapangan, lokasi dusun, pelaksana kegiatan (TPK), serta serapan anggaran pembangunan {{ $villageProfile?->village_name ?? 'Desa Satriamekar' }}.
                 </p>
             </div>
         </div>

@@ -1,6 +1,9 @@
 @extends('layouts.admin')
 
 @section('page_title', $greeting->exists ? 'Edit Sambutan Kepala Desa' : 'Buat Sambutan Kepala Desa')
+@section('back_url', route('admin.sambutan.index'))
+@section('back_label', 'Sambutan Kades')
+@section('back_short_label', 'Sambutan')
 
 @section('content')
 <form action="{{ $greeting->exists ? route('admin.sambutan.update', $greeting) : route('admin.sambutan.store') }}" method="POST" enctype="multipart/form-data" class="rounded-lg border border-line bg-white p-6 space-y-5">
@@ -15,7 +18,7 @@
 
     <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <x-forms.input name="speaker_name" label="Nama Lengkap Penyampai" :value="$greeting->speaker_name" required />
-        <x-forms.input name="speaker_title" label="Jabatan" :value="$greeting->speaker_title ?: 'Kepala Desa Satria Mekar'" required />
+        <x-forms.input name="speaker_title" label="Jabatan" :value="$greeting->speaker_title ?: 'Kepala Desa Satriamekar'" required />
         <x-forms.input name="term_label" label="Label Periode Jabatan" :value="$greeting->term_label" helper="Contoh: Periode 2026 s.d. 2034" />
         <x-forms.select name="village_official_id" label="Tautkan ke Data Perangkat (Opsional)">
             <option value="">-- Tidak ditautkan --</option>

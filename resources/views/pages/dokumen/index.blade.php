@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', 'Dokumen Publik | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satria Mekar'))
+@section('title', 'Dokumen Publik | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satriamekar'))
 
 @section('content')
 <div class="bg-surface-alt border-b border-line py-6 sm:py-8">

@@ -4,10 +4,14 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
+    <meta name="description" content="Panel administrasi internal {{ $villageProfile?->official_name ?? 'Pemerintah Desa Satriamekar' }}.">
     @if($villageProfile?->logoMedia?->publicUrl())
         <link rel="icon" href="{{ $villageProfile->logoMedia->publicUrl() }}">
     @endif
-    <title>@yield('title', 'Admin Dashboard') | {{ $villageProfile?->official_name ?? 'Pemerintah Desa Satria Mekar' }}</title>
+    <title>@yield('title', 'Admin Dashboard') | {{ $villageProfile?->official_name ?? 'Pemerintah Desa Satriamekar' }}</title>
+
+    <link rel="preload" href="{{ asset('fonts/inter-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('fonts/plus-jakarta-sans-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
@@ -17,26 +21,37 @@
       x-effect="document.body.classList.toggle('overflow-hidden', sidebarOpen)">
     @php
         $adminUser = Auth::guard('admin')->user();
+        $focusWorkspace = trim($__env->yieldContent('focus_workspace')) === 'true';
+        $rawBackUrl = trim($__env->yieldContent('back_url'));
+        $hasBack = $rawBackUrl !== '';
+        $resolvedBackUrl = $hasBack ? \App\Support\AdminNavigation::backUrl($rawBackUrl) : '';
+        $backLabel = trim($__env->yieldContent('back_label', 'Kembali'));
+        $backShortLabel = trim($__env->yieldContent('back_short_label', 'Kembali'));
     @endphp
 
     <div class="flex min-h-screen">
-        {{-- Mobile Sidebar Backdrop --}}
-        <div x-show="sidebarOpen" x-cloak @click="sidebarOpen = false" class="fixed inset-0 z-40 bg-[#081D2E]/55 lg:hidden"></div>
+        {{-- Mobile / Focus Mode Sidebar Backdrop --}}
+        <div x-show="sidebarOpen" x-cloak @click="sidebarOpen = false" class="fixed inset-0 z-40 bg-[#081D2E]/55 {{ $focusWorkspace ? '' : 'lg:hidden' }}"></div>
 
         {{-- Fixed Left Sidebar (256px) --}}
-        <aside x-bind:class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
-               class="fixed inset-y-0 left-0 z-50 flex w-[256px] shrink-0 flex-col border-r border-line bg-white transition-transform duration-150 lg:static">
+        <aside x-bind:class="sidebarOpen ? 'translate-x-0' : '-translate-x-full {{ $focusWorkspace ? '' : 'lg:translate-x-0' }}'"
+               class="fixed inset-y-0 left-0 z-50 flex w-[256px] shrink-0 flex-col border-r border-line bg-white transition-transform duration-150 {{ $focusWorkspace ? '' : 'lg:static' }}">
             <div class="flex h-[60px] items-center justify-between border-b border-line px-4">
                 <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5 min-w-0">
-                    <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-brand-mist text-brand-forest">
-                        <x-ui.icon name="landmark" class="w-4 h-4" />
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded border border-line bg-brand-mist">
+                        <img src="{{ $villageProfile?->logoMedia?->publicUrl() ?: asset('images/real/logo-kabupaten-bekasi.webp') }}"
+                             alt="Logo Pemerintah Kabupaten Bekasi"
+                             width="36"
+                             height="36"
+                             decoding="async"
+                             class="h-full w-full object-contain p-0.5">
                     </div>
                     <div class="min-w-0">
                         <p class="font-heading text-sm font-bold text-ink truncate">Admin Portal Desa</p>
-                        <p class="text-[11px] text-ink-muted truncate">{{ $villageProfile?->village_name ?? 'Desa Satria Mekar' }}</p>
+                        <p class="text-[11px] text-ink-muted truncate">{{ $villageProfile?->village_name ?? 'Desa Satriamekar' }}</p>
                     </div>
                 </a>
-                <button type="button" @click="sidebarOpen = false" class="lg:hidden flex h-9 w-9 items-center justify-center rounded text-ink-muted hover:bg-surface-alt" aria-label="Tutup sidebar">
+                <button type="button" @click="sidebarOpen = false" class="{{ $focusWorkspace ? '' : 'lg:hidden' }} flex h-9 w-9 items-center justify-center rounded text-ink-muted hover:bg-surface-alt" aria-label="Tutup sidebar">
                     <x-ui.icon name="x" class="w-4 h-4" />
                 </button>
             </div>
@@ -146,6 +161,35 @@
                         @endif
                     </div>
                 </div>
+
+                @if($adminUser?->hasAnyPermission(['letters.view', 'letters.verify', 'letters.approve', 'letters.templates', 'complaints.view', 'complaints.manage', 'complaints.publish']))
+                    <div class="pt-3 border-t border-stroke-soft">
+                        <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-ink-soft">Pelayanan Warga &amp; Surat</p>
+                        <div class="mt-1.5 space-y-1">
+                            @if($adminUser?->hasAnyPermission(['letters.view', 'letters.verify', 'letters.approve']))
+                                <a href="{{ route('admin.surat.index') }}"
+                                   class="flex items-center gap-2.5 rounded-md px-3 py-2 font-medium {{ request()->routeIs('admin.surat.index', 'admin.surat.show') ? 'bg-brand-mist text-brand-forest font-semibold' : 'text-ink hover:bg-surface-alt' }}">
+                                    <x-ui.icon name="file-text" class="w-4 h-4 shrink-0" />
+                                    <span>Pengajuan Surat Warga</span>
+                                </a>
+                            @endif
+                            @if($adminUser?->hasAnyPermission(['letters.templates']))
+                                <a href="{{ route('admin.surat.templates.index') }}"
+                                   class="flex items-center gap-2.5 rounded-md px-3 py-2 font-medium {{ request()->routeIs('admin.surat.templates.*') ? 'bg-brand-mist text-brand-forest font-semibold' : 'text-ink hover:bg-surface-alt' }}">
+                                    <x-ui.icon name="file-edit" class="w-4 h-4 shrink-0" />
+                                    <span>Template 12 Surat</span>
+                                </a>
+                            @endif
+                            @if($adminUser?->hasAnyPermission(['complaints.view', 'complaints.manage', 'complaints.publish']))
+                                <a href="{{ route('admin.pengaduan.index') }}"
+                                   class="flex items-center gap-2.5 rounded-md px-3 py-2 font-medium {{ request()->routeIs('admin.pengaduan.*') ? 'bg-brand-mist text-brand-forest font-semibold' : 'text-ink hover:bg-surface-alt' }}">
+                                    <x-ui.icon name="message-square" class="w-4 h-4 shrink-0" />
+                                    <span>Pengaduan Masyarakat</span>
+                                </a>
+                            @endif
+                        </div>
+                    </div>
+                @endif
 
                 <div>
                     <p class="px-3 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Statistik, Potensi, &amp; Data</p>
@@ -273,29 +317,61 @@
 
         {{-- Right Pane --}}
         <div class="flex min-w-0 flex-1 flex-col">
-            {{-- Top Utility Bar (60px) --}}
-            <header class="sticky top-0 z-20 flex h-[60px] items-center justify-between border-b border-line bg-white px-4 sm:px-6">
-                <div class="flex items-center gap-3 min-w-0">
-                    <button type="button" @click="sidebarOpen = true" class="lg:hidden flex h-10 w-10 items-center justify-center rounded border border-line text-ink hover:bg-surface-alt" aria-label="Buka sidebar">
-                        <x-ui.icon name="menu" class="w-5 h-5" />
-                    </button>
-                    <h1 class="font-heading text-base sm:text-lg font-bold text-ink truncate">@yield('page_title', 'Dashboard')</h1>
+            {{-- Top Utility Bar (Sticky) --}}
+            <header class="sticky top-0 z-20 flex min-h-[60px] flex-wrap items-center justify-between gap-2 border-b border-line bg-white px-4 py-2 sm:px-6">
+                <div class="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
+                    @if($focusWorkspace)
+                        <button type="button" @click="sidebarOpen = !sidebarOpen" class="inline-flex min-h-[38px] shrink-0 items-center gap-2 rounded border border-line px-2.5 sm:px-3 text-xs font-semibold text-ink hover:bg-surface-alt" aria-label="Buka menu admin">
+                            <x-ui.icon name="menu" class="w-4 h-4" />
+                            <span class="hidden sm:inline">Menu Admin</span>
+                        </button>
+                    @else
+                        <button type="button" @click="sidebarOpen = true" class="lg:hidden flex h-10 w-10 shrink-0 items-center justify-center rounded border border-line text-ink hover:bg-surface-alt" aria-label="Buka sidebar">
+                            <x-ui.icon name="menu" class="w-5 h-5" />
+                        </button>
+                    @endif
+
+                    @if($hasBack)
+                        <a href="{{ $resolvedBackUrl }}"
+                           aria-label="{{ $backLabel }}"
+                           class="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-md border border-line bg-surface-alt/80 px-2.5 sm:px-3 text-xs font-semibold text-ink transition-colors hover:border-brand-green hover:bg-brand-mist hover:text-brand-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green">
+                            <x-ui.icon name="arrow-left" class="h-4 w-4 shrink-0" />
+                            <span class="hidden sm:inline">{{ $backLabel }}</span>
+                            <span class="sm:hidden">{{ $backShortLabel }}</span>
+                        </a>
+                        <span class="hidden sm:inline text-line-strong" aria-hidden="true">/</span>
+                    @endif
+
+                    @hasSection('header_breadcrumb')
+                        <div class="min-w-0 truncate text-xs sm:text-sm text-ink-muted">
+                            @yield('header_breadcrumb')
+                        </div>
+                    @else
+                        <h1 class="font-heading text-sm sm:text-base lg:text-lg font-bold text-ink truncate">@yield('page_title', 'Dashboard')</h1>
+                    @endif
+
+                    @hasSection('header_badges')
+                        <div class="hidden md:flex items-center gap-1.5 shrink-0">
+                            @yield('header_badges')
+                        </div>
+                    @endif
                 </div>
 
-                <div class="flex items-center gap-3 shrink-0">
-                    <div class="hidden sm:block text-right">
+                <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+                    @yield('header_actions')
+                    <div class="hidden xl:block text-right">
                         <p class="text-xs font-semibold text-ink">{{ $adminUser?->name }}</p>
                         <p class="text-[11px] text-ink-muted">{{ $adminUser?->getRoleNames()->implode(', ') ?: 'Admin' }}</p>
                     </div>
-                    <x-ui.button :href="route('home')" variant="neutral" size="sm" target="_blank" rel="noopener">
+                    <x-ui.button :href="route('home')" variant="neutral" size="sm" target="_blank" rel="noopener" aria-label="Lihat Website Publik">
                         <x-ui.icon name="external-link" class="w-3.5 h-3.5" />
-                        <span class="hidden sm:inline">Lihat Website</span>
+                        <span class="{{ $hasBack ? 'hidden xl:inline' : 'hidden sm:inline' }}">Lihat Website</span>
                     </x-ui.button>
                     <form action="{{ route('admin.logout') }}" method="POST">
                         @csrf
-                        <x-ui.button type="submit" variant="neutral" size="sm">
+                        <x-ui.button type="submit" variant="neutral" size="sm" aria-label="Keluar dari Admin">
                             <x-ui.icon name="log-out" class="w-3.5 h-3.5" />
-                            <span class="hidden sm:inline">Keluar</span>
+                            <span class="{{ $hasBack ? 'hidden xl:inline' : 'hidden sm:inline' }}">Keluar</span>
                         </x-ui.button>
                     </form>
                 </div>

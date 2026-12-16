@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', 'Potensi Desa | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satria Mekar'))
+@section('title', 'Potensi Desa | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satriamekar'))
 
 @section('content')
 <div class="bg-surface-alt border-b border-line py-6 sm:py-8">
@@ -9,7 +9,7 @@
         <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
                 <h1 class="font-heading text-2xl sm:text-[32px] font-bold text-ink">Potensi Desa &amp; Produk Unggulan</h1>
-                <p class="mt-1.5 max-w-[65ch] text-[15px] text-ink-muted">Mengenal kekayaan wisata budaya, sektor pertanian, peternakan, kerajinan, serta direktori UMKM warga Desa Satria Mekar.</p>
+                <p class="mt-1.5 max-w-[65ch] text-[15px] text-ink-muted">Mengenal kekayaan wisata budaya, sektor pertanian, peternakan, kerajinan, serta direktori UMKM warga Desa Satriamekar.</p>
             </div>
             <x-ui.button :href="route('potensi.umkm.index')" variant="primary">
                 <x-ui.icon name="store" class="w-4 h-4" />

@@ -77,7 +77,7 @@
                         <div class="min-w-0">
                             <p class="font-heading text-[13px] font-bold text-ink">Kunjungi Kantor Desa</p>
                             <p class="mt-1 leading-relaxed text-ink-muted">
-                                {{ $profilSidebarProfile?->address ?: 'Jl. Raya Pisangan, Desa Satria Mekar, Kecamatan Tambun Utara' }}
+                                {{ $profilSidebarProfile?->address ?: 'Jl. Raya Pisangan, Desa Satriamekar, Kecamatan Tambun Utara' }}
                             </p>
                         </div>
                     </div>

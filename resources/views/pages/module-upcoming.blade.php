@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', $title.' | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satria Mekar'))
+@section('title', $title.' | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satriamekar'))
 
 @section('content')
 <div class="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8 py-8 sm:py-12">

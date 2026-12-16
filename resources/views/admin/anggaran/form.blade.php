@@ -1,6 +1,9 @@
 @extends('layouts.admin')
 
 @section('page_title', $budget->exists ? 'Kelola APBDes TA '.$budget->fiscal_year : 'Buat Laporan APBDes Baru')
+@section('back_url', route('admin.anggaran.index'))
+@section('back_label', 'Daftar Anggaran')
+@section('back_short_label', 'Anggaran')
 
 @section('content')
 <div class="space-y-8">

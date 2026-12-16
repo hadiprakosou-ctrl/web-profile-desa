@@ -1,9 +1,9 @@
 @extends('pages.profil.layout', [
     'pageTitle' => 'Wilayah Administratif',
-    'pageSubtitle' => 'Pembagian wilayah administratif tingkat Dusun, Rukun Warga (RW), dan Rukun Tetangga (RT) di Desa Satria Mekar.',
+    'pageSubtitle' => 'Pembagian wilayah administratif tingkat Dusun, Rukun Warga (RW), dan Rukun Tetangga (RT) di Desa Satriamekar.',
 ])
 
-@section('title', 'Wilayah Administratif | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satria Mekar'))
+@section('title', 'Wilayah Administratif | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satriamekar'))
 
 @section('profil_content')
 @if($dusuns->isNotEmpty() || $flatUnits->isNotEmpty())
@@ -88,7 +88,7 @@
     <x-ui.empty-state
         icon="building"
         title="Data Wilayah Administratif Belum Tersedia"
-        description="Struktur pembagian Dusun, RW, dan RT Desa Satria Mekar sedang disiapkan oleh operator desa."
+        description="Struktur pembagian Dusun, RW, dan RT Desa Satriamekar sedang disiapkan oleh operator desa."
     />
 @endif
 @endsection

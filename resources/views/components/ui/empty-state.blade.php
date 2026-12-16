@@ -1,7 +1,7 @@
 @props([
     'icon' => 'info',
     'title' => 'Informasi belum tersedia',
-    'description' => 'Data untuk bagian ini belum dipublikasikan oleh Pemerintah Desa Satria Mekar.',
+    'description' => 'Data untuk bagian ini belum dipublikasikan oleh Pemerintah Desa Satriamekar.',
     'actionHref' => null,
     'actionLabel' => null,
 ])

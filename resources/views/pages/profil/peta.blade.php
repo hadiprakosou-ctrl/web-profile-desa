@@ -1,9 +1,9 @@
 @extends('pages.profil.layout', [
     'pageTitle' => 'Peta Desa',
-    'pageSubtitle' => 'Peta lokasi kantor pemerintahan dan informasi batas wilayah administratif Desa Satria Mekar.',
+    'pageSubtitle' => 'Peta lokasi kantor pemerintahan dan informasi batas wilayah administratif Desa Satriamekar.',
 ])
 
-@section('title', 'Peta Desa | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satria Mekar'))
+@section('title', 'Peta Desa | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satriamekar'))
 
 @section('profil_content')
 <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -14,7 +14,7 @@
                     id="profile-village-map"
                     :latitude="$profile->latitude"
                     :longitude="$profile->longitude"
-                    :popup-title="$profile->official_name ?? 'Kantor Desa Satria Mekar'"
+                    :popup-title="$profile->official_name ?? 'Kantor Desa Satriamekar'"
                     height-class="h-[340px] lg:h-[460px]"
                     :show-poi-list="true"
                 />
@@ -32,7 +32,7 @@
         <div class="rounded-lg border border-line bg-white p-5 space-y-4">
             <h2 class="font-heading text-base font-bold text-ink">Informasi Lokasi</h2>
             <div class="text-sm space-y-2">
-                <p class="font-medium text-ink">{{ $profile?->official_name ?? 'Kantor Desa Satria Mekar' }}</p>
+                <p class="font-medium text-ink">{{ $profile?->official_name ?? 'Kantor Desa Satriamekar' }}</p>
                 <p class="text-ink-muted">{{ $profile?->address ?: 'Alamat kantor belum dikonfirmasi' }}</p>
                 @if($profile?->latitude && $profile?->longitude)
                     <p class="text-xs text-ink-muted tabular-nums">

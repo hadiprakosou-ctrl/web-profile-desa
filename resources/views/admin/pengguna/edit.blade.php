@@ -1,6 +1,9 @@
 @extends('layouts.admin')
 
 @section('page_title', 'Edit Akun Admin: '.$adminUser->username)
+@section('back_url', route('admin.pengguna.index'))
+@section('back_label', 'Akun Admin')
+@section('back_short_label', 'Akun')
 
 @section('content')
 <form action="{{ route('admin.pengguna.update', $adminUser) }}" method="POST" class="max-w-2xl rounded-lg border border-line bg-white p-6 space-y-5">

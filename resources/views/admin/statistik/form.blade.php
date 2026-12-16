@@ -1,6 +1,9 @@
 @extends('layouts.admin')
 
 @section('page_title', $snapshot->exists ? 'Kelola Snapshot: '.$snapshot->periodLabel() : 'Buat Snapshot Statistik Baru')
+@section('back_url', route('admin.statistik.index'))
+@section('back_label', 'Data Statistik')
+@section('back_short_label', 'Statistik')
 
 @section('content')
 <div class="space-y-8">
@@ -23,7 +26,7 @@
             <x-forms.input name="female_total" label="Perempuan" type="number" :value="$snapshot->female_total" />
         </div>
 
-        <x-forms.input name="source_note" label="Sumber Data Resmi" :value="$snapshot->source_note" required helper="Contoh: Buku Induk Penduduk Desa Satria Mekar Semester I 2026" />
+        <x-forms.input name="source_note" label="Sumber Data Resmi" :value="$snapshot->source_note" required helper="Contoh: Buku Induk Penduduk Desa Satriamekar Semester I 2026" />
         <x-forms.textarea name="indicator_notes" label="Catatan / Definisi Indikator (Opsional)" :value="$snapshot->indicator_notes" rows="2" />
 
         @if($snapshot->exists && $smallCellBreakdownCount > 0)

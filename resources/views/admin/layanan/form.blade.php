@@ -1,6 +1,9 @@
 @extends('layouts.admin')
 
 @section('page_title', $guide->exists ? 'Edit Panduan Layanan Surat' : 'Tambah Panduan Layanan Surat')
+@section('back_url', route('admin.layanan.index'))
+@section('back_label', 'Panduan Layanan')
+@section('back_short_label', 'Layanan')
 
 @section('content')
 <form action="{{ $guide->exists ? route('admin.layanan.update', $guide) : route('admin.layanan.store') }}" method="POST" class="space-y-6 rounded-lg border border-line bg-white p-6">

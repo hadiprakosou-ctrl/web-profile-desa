@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
 @section('title', $document->title.' | Dokumen Publik')
-@section('meta_description', $document->description ?: 'Metadata dokumen publik resmi Pemerintah Desa Satria Mekar.')
+@section('meta_description', $document->description ?: 'Metadata dokumen publik resmi Pemerintah Desa Satriamekar.')
 
 @section('content')
 <div class="bg-surface-alt border-b border-line py-6 sm:py-8">

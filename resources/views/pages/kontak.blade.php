@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', 'Kontak Resmi | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satria Mekar'))
+@section('title', 'Kontak Resmi | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satriamekar'))
 
 @section('content')
 <div class="bg-surface-alt border-b border-line py-6 sm:py-8">
@@ -8,7 +8,7 @@
         <x-ui.breadcrumb :items="[['label' => 'Kontak Desa']]" />
         <h1 class="font-heading text-2xl sm:text-[32px] font-bold text-ink">Kontak Resmi Pemerintah Desa</h1>
         <p class="mt-2 max-w-[65ch] text-[15px] text-ink-muted">
-            Kanal komunikasi resmi, jam operasional pelayanan kantor desa, dan lokasi Kantor {{ $profile?->official_name ?? 'Pemerintah Desa Satria Mekar' }}.
+            Kanal komunikasi resmi, jam operasional pelayanan kantor desa, dan lokasi Kantor {{ $profile?->official_name ?? 'Pemerintah Desa Satriamekar' }}.
         </p>
     </div>
 </div>
@@ -109,7 +109,7 @@
                         id="contact-village-map"
                         :latitude="$profile->latitude"
                         :longitude="$profile->longitude"
-                        :popup-title="$profile->official_name ?? 'Kantor Desa Satria Mekar'"
+                        :popup-title="$profile->official_name ?? 'Kantor Desa Satriamekar'"
                         height-class="h-[320px] lg:h-[380px]"
                     />
                 @else

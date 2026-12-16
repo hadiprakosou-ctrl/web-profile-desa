@@ -1,6 +1,9 @@
 @extends('layouts.admin')
 
 @section('page_title', $post->exists ? 'Edit Berita Desa' : 'Tulis Berita Baru')
+@section('back_url', route('admin.berita.index'))
+@section('back_label', 'Daftar Berita')
+@section('back_short_label', 'Berita')
 
 @section('content')
 <form action="{{ $post->exists ? route('admin.berita.update', $post) : route('admin.berita.store') }}" method="POST" enctype="multipart/form-data" class="rounded-lg border border-line bg-white p-6 space-y-5">

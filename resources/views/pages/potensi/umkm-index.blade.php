@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', 'Direktori UMKM Desa | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satria Mekar'))
+@section('title', 'Direktori UMKM Desa | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satriamekar'))
 
 @section('content')
 <div class="bg-surface-alt border-b border-line py-6 sm:py-8">
@@ -10,7 +10,7 @@
             ['label' => 'Direktori UMKM'],
         ]" />
         <h1 class="font-heading text-2xl sm:text-[32px] font-bold text-ink">Direktori UMKM &amp; Usaha Warga</h1>
-        <p class="mt-1.5 max-w-[68ch] text-[15px] text-ink-muted">Direktori informasi pelaku usaha mikro, kecil, dan menengah di Desa Satria Mekar. Kontak usaha hanya ditampilkan bagi pemilik usaha yang telah memberikan persetujuan resmi.</p>
+        <p class="mt-1.5 max-w-[68ch] text-[15px] text-ink-muted">Direktori informasi pelaku usaha mikro, kecil, dan menengah di Desa Satriamekar. Kontak usaha hanya ditampilkan bagi pemilik usaha yang telah memberikan persetujuan resmi.</p>
     </div>
 </div>
 

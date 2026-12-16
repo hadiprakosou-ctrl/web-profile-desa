@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', $guide->title.' | Panduan Layanan | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satria Mekar'))
+@section('title', $guide->title.' | Panduan Layanan | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satriamekar'))
 @section('meta_description', $guide->summary)
 
 @section('content')

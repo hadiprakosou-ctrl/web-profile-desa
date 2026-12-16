@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', 'Agenda Kegiatan Desa | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satria Mekar'))
+@section('title', 'Agenda Kegiatan Desa | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satriamekar'))
 
 @section('content')
 <div class="bg-surface-alt border-b border-line py-6 sm:py-8">
@@ -88,7 +88,7 @@
         <x-ui.empty-state
             icon="calendar"
             title="Belum Ada Agenda Kegiatan"
-            description="Jadwal kegiatan resmi Pemerintah Desa Satria Mekar akan ditampilkan di sini."
+            description="Jadwal kegiatan resmi Pemerintah Desa Satriamekar akan ditampilkan di sini."
         />
     @endif
 </div>

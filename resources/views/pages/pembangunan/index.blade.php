@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
-@section('title', 'Pembangunan & Perencanaan Desa | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satria Mekar'))
-@section('meta_description', 'Informasi arah kebijakan RPJMDes, RKPDes, kabar kegiatan pembangunan infrastruktur, dan dokumentasi lapangan Pemerintah Desa Satria Mekar, Tambun Utara.')
+@section('title', 'Pembangunan & Perencanaan Desa | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satriamekar'))
+@section('meta_description', 'Informasi arah kebijakan RPJMDes, RKPDes, kabar kegiatan pembangunan infrastruktur, dan dokumentasi lapangan Pemerintah Desa Satriamekar, Tambun Utara.')
 
 @section('content')
 <div class="bg-surface-alt border-b border-line pt-6 sm:pt-8">
@@ -12,7 +12,7 @@
                 <p class="text-xs font-semibold uppercase tracking-[0.08em] text-brand-green">Keterbukaan Pembangunan Desa</p>
                 <h1 class="mt-1 font-heading text-2xl sm:text-[32px] font-bold text-ink">Pembangunan &amp; Perencanaan Desa</h1>
                 <p class="mt-2 max-w-[65ch] text-[15px] text-ink-muted">
-                    Ringkasan arah prioritas RPJMDes, kabar kegiatan pembangunan infrastruktur lingkungan, agenda musyawarah desa, dan dokumen perencanaan publik {{ $profile?->village_name ?? 'Desa Satria Mekar' }}.
+                    Ringkasan arah prioritas RPJMDes, kabar kegiatan pembangunan infrastruktur lingkungan, agenda musyawarah desa, dan dokumen perencanaan publik {{ $profile?->village_name ?? 'Desa Satriamekar' }}.
                 </p>
             </div>
             <div class="flex flex-wrap gap-2.5 shrink-0">

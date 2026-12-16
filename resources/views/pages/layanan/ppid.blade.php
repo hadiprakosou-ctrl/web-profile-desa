@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
-@section('title', 'Portal Informasi Publik (PPID) | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satria Mekar'))
-@section('meta_description', 'Daftar Informasi Publik Desa Satria Mekar meliputi Informasi Berkala, Serta-Merta, dan Tersedia Setiap Saat sesuai amanat keterbukaan informasi publik.')
+@section('title', 'Portal Informasi Publik (PPID) | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satriamekar'))
+@section('meta_description', 'Daftar Informasi Publik Desa Satriamekar meliputi Informasi Berkala, Serta-Merta, dan Tersedia Setiap Saat sesuai amanat keterbukaan informasi publik.')
 
 @section('content')
 <div class="border-b border-line bg-surface-alt py-6 sm:py-8">

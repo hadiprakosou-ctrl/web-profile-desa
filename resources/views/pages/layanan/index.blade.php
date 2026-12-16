@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
-@section('title', 'Panduan Layanan Administrasi Warga | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satria Mekar'))
-@section('meta_description', 'Panduan resmi persyaratan berkas, alur loket, estimasi waktu selesai, dan ketentuan biaya layanan administrasi Desa Satria Mekar.')
+@section('title', 'Panduan Layanan Administrasi Warga | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satriamekar'))
+@section('meta_description', 'Panduan resmi persyaratan berkas, alur loket, estimasi waktu selesai, dan ketentuan biaya layanan administrasi Desa Satriamekar.')
 
 @section('content')
 <div class="border-b border-line bg-surface-alt py-6 sm:py-8">
@@ -97,7 +97,7 @@
             <div>
                 <h2 class="font-heading text-base font-bold text-ink">Butuh Penjelasan Tambahan atau Cek Jam Pelayanan?</h2>
                 <p class="mt-1 text-sm text-ink-muted">
-                    Silakan datang langsung ke Balai {{ $profile?->official_name ?? 'Desa Satria Mekar' }} pada jam kerja dengan membawa dokumen asli dan fotokopi sesuai daftar syarat.
+                    Silakan datang langsung ke Balai {{ $profile?->official_name ?? 'Desa Satriamekar' }} pada jam kerja dengan membawa dokumen asli dan fotokopi sesuai daftar syarat.
                 </p>
             </div>
             <div class="flex shrink-0 flex-wrap gap-2">

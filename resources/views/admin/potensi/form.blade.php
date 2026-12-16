@@ -1,6 +1,9 @@
 @extends('layouts.admin')
 
 @section('page_title', $potential->exists ? 'Edit Potensi Desa' : 'Tambah Potensi Desa')
+@section('back_url', route('admin.potensi.index'))
+@section('back_label', 'Potensi Desa')
+@section('back_short_label', 'Potensi')
 
 @section('content')
 <form action="{{ $potential->exists ? route('admin.potensi.update', $potential) : route('admin.potensi.store') }}" method="POST" enctype="multipart/form-data" class="rounded-lg border border-line bg-white p-6 space-y-5">

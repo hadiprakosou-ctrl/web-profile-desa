@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', $post->displayMetaTitle().' | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satria Mekar'))
+@section('title', $post->displayMetaTitle().' | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satriamekar'))
 @section('meta_description', $post->displayMetaDescription())
 @section('og_type', 'article')
 @section('noindex', $isPreview ? 'true' : 'false')

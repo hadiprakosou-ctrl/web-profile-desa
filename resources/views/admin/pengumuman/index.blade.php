@@ -74,7 +74,7 @@
         </div>
         <div class="px-5 pb-5"><x-ui.pagination :paginator="$announcements" /></div>
     @else
-        <div class="p-6"><x-ui.empty-state icon="megaphone" title="Belum Ada Pengumuman" description="Tambahkan pengumuman resmi untuk warga Desa Satria Mekar." /></div>
+        <div class="p-6"><x-ui.empty-state icon="megaphone" title="Belum Ada Pengumuman" description="Tambahkan pengumuman resmi untuk warga Desa Satriamekar." /></div>
     @endif
 </div>
 @endsection

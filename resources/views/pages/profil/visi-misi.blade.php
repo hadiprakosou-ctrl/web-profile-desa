@@ -1,9 +1,9 @@
 @extends('pages.profil.layout', [
     'pageTitle' => 'Visi & Misi',
-    'pageSubtitle' => 'Arah kebijakan dan sasaran pembangunan Pemerintah Desa Satria Mekar berdasarkan dokumen RPJMDes resmi.',
+    'pageSubtitle' => 'Arah kebijakan dan sasaran pembangunan Pemerintah Desa Satriamekar berdasarkan dokumen RPJMDes resmi.',
 ])
 
-@section('title', 'Visi & Misi | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satria Mekar'))
+@section('title', 'Visi & Misi | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satriamekar'))
 
 @section('profil_content')
 @if($vision)

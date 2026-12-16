@@ -1,6 +1,9 @@
 @extends('layouts.admin')
 
 @section('page_title', $video->exists ? 'Edit Video Desa' : 'Tambah Video Desa')
+@section('back_url', route('admin.video.index'))
+@section('back_label', 'Daftar Video')
+@section('back_short_label', 'Video')
 
 @section('content')
 <form action="{{ $video->exists ? route('admin.video.update', $video) : route('admin.video.store') }}" method="POST" enctype="multipart/form-data" class="rounded-lg border border-line bg-white p-6 space-y-5">

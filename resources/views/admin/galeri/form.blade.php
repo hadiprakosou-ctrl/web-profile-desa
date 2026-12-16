@@ -1,6 +1,9 @@
 @extends('layouts.admin')
 
 @section('page_title', $album->exists ? 'Kelola Album: '.$album->title : 'Buat Album Galeri Baru')
+@section('back_url', route('admin.galeri.index'))
+@section('back_label', 'Daftar Galeri')
+@section('back_short_label', 'Galeri')
 
 @section('content')
 <div class="space-y-8">

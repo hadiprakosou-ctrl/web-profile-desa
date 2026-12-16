@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
-@section('title', 'Transparansi Penggunaan Anggaran (APBDes) | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satria Mekar'))
-@section('meta_description', 'Transparansi Anggaran Pendapatan dan Belanja Desa (APBDes), sumber pendapatan, belanja per bidang, serta realisasi anggaran Pemerintah Desa Satria Mekar, Tambun Utara.')
+@section('title', 'Transparansi Penggunaan Anggaran (APBDes) | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satriamekar'))
+@section('meta_description', 'Transparansi Anggaran Pendapatan dan Belanja Desa (APBDes), sumber pendapatan, belanja per bidang, serta realisasi anggaran Pemerintah Desa Satriamekar, Tambun Utara.')
 
 @section('content')
 <div class="bg-surface-alt border-b border-line pt-6 sm:pt-8">
@@ -16,7 +16,7 @@
                 <p class="text-xs font-semibold uppercase tracking-[0.08em] text-brand-green">Akuntabilitas Publik</p>
                 <h1 class="mt-1 font-heading text-2xl sm:text-[32px] font-bold text-ink">Pembangunan dan Transparansi</h1>
                 <p class="mt-2 max-w-[65ch] text-[15px] text-ink-muted">
-                    Keterbukaan informasi penggunaan anggaran (APBDes) dan realisasi belanja per bidang sebagai wujud akuntabilitas Pemerintah {{ $villageProfile?->village_name ?? 'Desa Satria Mekar' }} kepada masyarakat.
+                    Keterbukaan informasi penggunaan anggaran (APBDes) dan realisasi belanja per bidang sebagai wujud akuntabilitas Pemerintah {{ $villageProfile?->village_name ?? 'Desa Satriamekar' }} kepada masyarakat.
                 </p>
             </div>
 

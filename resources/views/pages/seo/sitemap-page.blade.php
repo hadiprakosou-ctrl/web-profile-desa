@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
-@section('title', 'Peta Situs | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satria Mekar'))
-@section('meta_description', 'Daftar halaman publik Portal Resmi Pemerintah Desa Satria Mekar.')
+@section('title', 'Peta Situs | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satriamekar'))
+@section('meta_description', 'Daftar halaman publik Portal Resmi Pemerintah Desa Satriamekar.')
 
 @section('content')
 <div class="mx-auto max-w-[960px] px-4 py-8 sm:px-6 sm:py-12 lg:px-8">

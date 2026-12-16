@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
-@section('title', 'Berita Desa | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satria Mekar'))
-@section('meta_description', 'Indeks berita dan dokumentasi kegiatan resmi Pemerintah Desa Satria Mekar, Kecamatan Tambun Utara.')
+@section('title', 'Berita Desa | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satriamekar'))
+@section('meta_description', 'Indeks berita dan dokumentasi kegiatan resmi Pemerintah Desa Satriamekar, Kecamatan Tambun Utara.')
 
 @section('content')
 <div class="bg-surface-alt border-b border-line py-6 sm:py-8">

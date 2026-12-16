@@ -1,6 +1,9 @@
 @extends('layouts.admin')
 
 @section('page_title', $event->exists ? 'Edit Agenda Kegiatan' : 'Tambah Agenda Kegiatan')
+@section('back_url', route('admin.agenda.index'))
+@section('back_label', 'Daftar Agenda')
+@section('back_short_label', 'Agenda')
 
 @section('content')
 <form action="{{ $event->exists ? route('admin.agenda.update', $event) : route('admin.agenda.store') }}" method="POST" enctype="multipart/form-data" class="rounded-lg border border-line bg-white p-6 space-y-5">

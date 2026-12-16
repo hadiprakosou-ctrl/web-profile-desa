@@ -5,11 +5,19 @@
 @section('content')
 <div class="rounded-lg border border-line bg-white p-6 sm:p-8 shadow-subtle">
     <div class="mb-6 text-center">
-        <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-md bg-brand-mist text-brand-forest">
-            <x-ui.icon name="shield-check" class="w-6 h-6" />
+        <div class="mx-auto mb-3 flex h-14 w-14 items-center justify-center overflow-hidden rounded-md border border-line bg-brand-mist">
+            <img src="{{ $villageProfile?->logoMedia?->publicUrl() ?: asset('images/real/logo-kabupaten-bekasi.webp') }}"
+                 alt="Logo Pemerintah Kabupaten Bekasi"
+                 width="56"
+                 height="56"
+                 decoding="async"
+                 class="h-full w-full object-contain p-1">
         </div>
-        <h1 class="font-heading text-xl font-bold text-ink">Portal Admin Pemerintah Desa</h1>
-        <p class="mt-1 text-sm text-ink-muted">Desa Satria Mekar, Kecamatan Tambun Utara</p>
+        <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
+            Pemerintah {{ $villageProfile?->regency_name ?? 'Kabupaten Bekasi' }}
+        </p>
+        <h1 class="mt-0.5 font-heading text-xl font-bold text-ink">Portal Admin Pemerintah Desa</h1>
+        <p class="mt-1 text-sm text-ink-muted">Desa Satriamekar, Kecamatan Tambun Utara</p>
     </div>
 
     @if($errors->any())

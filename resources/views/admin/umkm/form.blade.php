@@ -1,6 +1,9 @@
 @extends('layouts.admin')
 
 @section('page_title', $business->exists ? 'Kelola UMKM: '.$business->business_name : 'Tambah Profil UMKM')
+@section('back_url', route('admin.umkm.index'))
+@section('back_label', 'Direktori UMKM')
+@section('back_short_label', 'UMKM')
 
 @section('content')
 <div class="space-y-8">

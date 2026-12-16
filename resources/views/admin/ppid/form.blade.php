@@ -1,6 +1,9 @@
 @extends('layouts.admin')
 
 @section('page_title', $item->exists ? 'Edit Informasi Publik PPID' : 'Tambah Informasi Publik PPID')
+@section('back_url', route('admin.ppid.index'))
+@section('back_label', 'Daftar PPID')
+@section('back_short_label', 'PPID')
 
 @section('content')
 <form action="{{ $item->exists ? route('admin.ppid.update', $item) : route('admin.ppid.store') }}" method="POST" class="space-y-6 rounded-lg border border-line bg-white p-6">

@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
-@section('title', 'Statistik Desa | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satria Mekar'))
-@section('meta_description', 'Statistik kependudukan agregat Desa Satria Mekar per periode lengkap dengan kelompok usia, pendidikan, pekerjaan, dan distribusi wilayah.')
+@section('title', 'Statistik Desa | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satriamekar'))
+@section('meta_description', 'Statistik kependudukan agregat Desa Satriamekar per periode lengkap dengan kelompok usia, pendidikan, pekerjaan, dan distribusi wilayah.')
 
 @section('content')
 <div class="bg-surface-alt border-b border-line py-6 sm:py-8">
@@ -11,7 +11,7 @@
         <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
                 <div class="flex flex-wrap items-center gap-2.5">
-                    <h1 class="font-heading text-2xl sm:text-[32px] font-bold text-ink">Statistik Desa Satria Mekar</h1>
+                    <h1 class="font-heading text-2xl sm:text-[32px] font-bold text-ink">Statistik Desa Satriamekar</h1>
                     @if($selectedSnapshot)
                         <x-ui.badge tone="success" icon="check-circle">Data Terverifikasi</x-ui.badge>
                     @endif
@@ -210,7 +210,7 @@
         <x-ui.empty-state
             icon="bar-chart-3"
             title="Data Statistik Desa Belum Tersedia"
-            description="Dataset statistik kependudukan agregat sedang dalam proses verifikasi oleh Pemerintah Desa Satria Mekar."
+            description="Dataset statistik kependudukan agregat sedang dalam proses verifikasi oleh Pemerintah Desa Satriamekar."
         />
     @endif
 </div>

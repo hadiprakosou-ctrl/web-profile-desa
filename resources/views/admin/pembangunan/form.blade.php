@@ -1,26 +1,33 @@
 @extends('layouts.admin')
 
 @section('page_title', $work->exists ? 'Kelola Kegiatan: '.$work->title : 'Tambah Kegiatan Pembangunan')
+@section('back_url', route('admin.pembangunan.index'))
+@section('back_label', 'Daftar Kegiatan')
+@section('back_short_label', 'Kegiatan')
+
+@if($work->exists)
+    @section('header_badges')
+        <x-ui.badge :tone="$work->work_status->badgeTone()">{{ $work->work_status->label() }}</x-ui.badge>
+        <x-ui.badge :tone="$work->status->badgeTone()">{{ $work->status->label() }}</x-ui.badge>
+    @endsection
+
+    @if($work->status === \App\Enums\ContentStatus::Published)
+        @section('header_actions')
+            <x-ui.button :href="route('pembangunan.realisasi.show', $work->slug)" variant="secondary" size="sm" target="_blank">
+                <x-ui.icon name="external-link" class="w-3.5 h-3.5" />
+                <span class="hidden sm:inline">Lihat di Publik</span>
+            </x-ui.button>
+        @endsection
+    @endif
+@endif
 
 @section('content')
-<div class="flex flex-wrap items-center justify-between gap-3">
-    <a href="{{ route('admin.pembangunan.index') }}" class="inline-flex items-center gap-1.5 text-sm font-medium text-brand-green hover:underline">
-        <x-ui.icon name="arrow-left" class="w-4 h-4" />
-        <span>Kembali ke Daftar Kegiatan</span>
-    </a>
-
-    @if($work->exists)
-        <div class="flex items-center gap-2">
-            <x-ui.badge :tone="$work->work_status->badgeTone()">{{ $work->work_status->label() }}</x-ui.badge>
-            <x-ui.badge :tone="$work->status->badgeTone()">{{ $work->status->label() }}</x-ui.badge>
-            @if($work->status === \App\Enums\ContentStatus::Published)
-                <a href="{{ route('pembangunan.realisasi.show', $work->slug) }}" target="_blank" class="text-xs font-semibold text-brand-forest hover:underline">
-                    Lihat di Publik &nearr;
-                </a>
-            @endif
-        </div>
-    @endif
-</div>
+@if($work->exists)
+    <div class="flex flex-wrap items-center gap-2 md:hidden">
+        <x-ui.badge :tone="$work->work_status->badgeTone()">{{ $work->work_status->label() }}</x-ui.badge>
+        <x-ui.badge :tone="$work->status->badgeTone()">{{ $work->status->label() }}</x-ui.badge>
+    </div>
+@endif
 
 @if($work->exists && $work->rejection_note)
     <x-ui.alert tone="danger" title="Catatan Revisi Editor">

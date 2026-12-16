@@ -3,7 +3,7 @@
     'pageSubtitle' => 'Gambaran umum letak geografis, batas wilayah administratif, dan ringkasan kependudukan agregat.',
 ])
 
-@section('title', 'Geografis & Demografis | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satria Mekar'))
+@section('title', 'Geografis & Demografis | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satriamekar'))
 
 @section('profil_content')
 <div class="space-y-8">

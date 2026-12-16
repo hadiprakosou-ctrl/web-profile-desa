@@ -2,7 +2,7 @@
     'id',
     'latitude',
     'longitude',
-    'popupTitle' => 'Kantor Desa Satria Mekar',
+    'popupTitle' => 'Kantor Desa Satriamekar',
     'heightClass' => 'h-[300px] lg:h-[400px]',
     'showLegend' => true,
     'fitBoundary' => true,

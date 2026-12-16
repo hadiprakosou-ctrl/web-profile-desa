@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', 'Kebijakan Privasi | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satria Mekar'))
+@section('title', 'Kebijakan Privasi | '.($villageProfile?->official_name ?? 'Pemerintah Desa Satriamekar'))
 
 @section('content')
 <div class="bg-surface-alt border-b border-line py-6 sm:py-8">
@@ -13,7 +13,7 @@
 <div class="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
     <article class="max-w-[68ch] rounded-lg border border-line bg-white p-6 sm:p-8 editorial-prose">
         <p>
-            Portal Resmi {{ $profile?->official_name ?? 'Pemerintah Desa Satria Mekar' }} diselenggarakan untuk menyediakan informasi publik mengenai profil desa, berita kegiatan, pengumuman resmi, agenda, data statistik agregat, serta dokumen publik yang terbuka bagi masyarakat.
+            Portal Resmi {{ $profile?->official_name ?? 'Pemerintah Desa Satriamekar' }} diselenggarakan untuk menyediakan informasi publik mengenai profil desa, berita kegiatan, pengumuman resmi, agenda, data statistik agregat, serta dokumen publik yang terbuka bagi masyarakat.
         </p>
 
         <h2>1. Prinsip Minimisasi Data Pribadi</h2>
